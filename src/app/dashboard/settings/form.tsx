@@ -52,7 +52,7 @@ export function SettingsForm({ business }: { business: Business }) {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
         chip="Configuration"
         title="Store Settings"

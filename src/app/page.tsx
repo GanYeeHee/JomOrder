@@ -64,30 +64,30 @@ export default function Home() {
       </header>
 
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-6 pb-16 pt-12 text-center md:pt-20">
-        <div className="badge-outline mx-auto mb-5 inline-flex px-4 py-1.5 text-xs uppercase tracking-wider">
-          <Sparkle size={14} weight="fill" className="text-primary" />
+      <section className="mx-auto max-w-7xl px-6 pb-20 pt-14 text-center md:pt-24">
+        <div className="badge-editorial mx-auto mb-6 inline-flex px-4 py-1.5">
+          <Sparkle size={14} weight="fill" className="text-violet-300" />
           <span>For Malaysian Home-Based Food Sellers</span>
         </div>
-        <h1 className="font-serif-display mx-auto max-w-3xl text-5xl font-bold leading-tight tracking-tight text-ink md:text-7xl">
+        <h1 className="font-serif-display mx-auto max-w-4xl text-5xl font-bold leading-[1.06] tracking-tight text-ink sm:text-6xl lg:text-[76px]">
           Your home food business,{" "}
           <span className="text-primary">organised.</span>
         </h1>
-        <p className="mx-auto mt-6 max-w-xl text-base text-muted sm:text-lg">
+        <p className="mx-auto mt-6 max-w-2xl text-base text-muted sm:text-lg">
           Stop chasing orders across WhatsApp chats. JomOrder gives you your own
           online store, tidy orders, and a daily production list — in minutes.
         </p>
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/signup?role=merchant"
-            className="btn-primary px-7 py-3.5 text-base"
+            className="btn-primary px-8 py-4 text-base"
           >
             Open your store — free
             <ArrowRight size={18} weight="bold" />
           </Link>
           <Link
             href="/signup?role=customer"
-            className="btn-outline px-7 py-3.5 text-base"
+            className="btn-outline px-8 py-4 text-base"
           >
             I&apos;m here to order
           </Link>
@@ -95,7 +95,7 @@ export default function Home() {
       </section>
 
       {/* Features */}
-      <section className="mx-auto grid max-w-6xl gap-4 px-6 pb-20 md:grid-cols-2">
+      <section className="mx-auto grid max-w-7xl gap-5 px-6 pb-24 md:grid-cols-2 lg:grid-cols-4">
         {features.map((f) => {
           const Icon = f.icon;
           return (

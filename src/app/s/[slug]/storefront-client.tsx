@@ -128,7 +128,7 @@ export function StorefrontClient({
 
       {/* Product grid */}
       <div
-        className={`mx-auto grid max-w-4xl gap-4 px-4 sm:grid-cols-2 ${
+        className={`mx-auto grid max-w-6xl gap-5 px-4 sm:grid-cols-2 lg:grid-cols-3 ${
           categories.length === 0 ? "pt-6" : ""
         }`}
       >

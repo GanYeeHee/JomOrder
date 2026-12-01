@@ -17,8 +17,10 @@ import {
   UserCheck,
   CookingPot,
   Package,
+  Sparkle,
+  Plus,
 } from "@phosphor-icons/react";
-import type { Business, Order, OrderItem, Product } from "@/lib/types";
+import type { Business, Order, OrderItem } from "@/lib/types";
 import { formatRM } from "@/lib/utils";
 import { PageHeader, StatCard } from "@/components/page-header";
 import { sounds } from "@/utils/audio";
@@ -61,7 +63,7 @@ export function OverviewView({
       ),
     [orders, today],
   );
-  const recentOrders = useMemo(() => orders.slice(0, 5), [orders]);
+  const recentOrders = useMemo(() => orders.slice(0, 6), [orders]);
 
   const todayRevenue = useMemo(
     () =>
@@ -80,12 +82,12 @@ export function OverviewView({
   );
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
         chip="Analytics"
         title="Store Overview"
         subtitle={`${todayStr} · ${business.name}`}
-        icon={<SquaresFour size={18} weight="bold" />}
+        icon={<SquaresFour size={20} weight="bold" />}
         actions={
           !business.published ? (
             <button
@@ -103,130 +105,211 @@ export function OverviewView({
             <Link
               href={`/s/${business.slug}`}
               target="_blank"
-              className="btn-outline"
+              className="btn-primary"
             >
               <Storefront size={16} weight="bold" />
-              View my store
+              View live store
               <ArrowUpRight size={14} weight="bold" />
             </Link>
           )
         }
       />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
         <StatCard
           label="Today's Orders"
           value={todayOrders.length}
-          icon={<Receipt size={18} weight="bold" />}
+          icon={<Receipt size={19} weight="bold" />}
           tone="violet"
           hint="Pickup scheduled today"
         />
         <StatCard
           label="Paid Revenue"
           value={formatRM(todayRevenue)}
-          icon={<Money size={18} weight="bold" />}
+          icon={<Money size={19} weight="bold" />}
           tone="green"
           hint="Marked as paid today"
         />
         <StatCard
           label="Pending Confirmation"
           value={pendingOrders}
-          icon={<ClockClockwise size={18} weight="bold" />}
+          icon={<ClockClockwise size={19} weight="bold" />}
           tone="amber"
           hint="Awaiting your confirmation"
         />
         <StatCard
           label="Unpaid Payments"
           value={unpaid}
-          icon={<BellRinging size={18} weight="bold" />}
+          icon={<BellRinging size={19} weight="bold" />}
           tone="red"
           hint="Requires follow-up"
         />
       </div>
 
       {productCount === 0 && (
-        <div className="neo-card border-dashed p-8 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-tint text-primary">
-            <Basket size={24} weight="bold" />
-          </span>
-          <p className="mt-3 text-lg font-bold text-ink">
-            Start by adding your products
-          </p>
-          <p className="mt-1 text-sm text-muted">
-            Your menu is what customers will see in your storefront.
-          </p>
+        <div className="card-warm flex flex-wrap items-center justify-between gap-4 p-6 sm:p-7">
+          <div className="flex items-center gap-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-tint text-primary">
+              <Basket size={24} weight="bold" />
+            </span>
+            <div>
+              <p className="font-serif-display text-xl font-bold text-ink">
+                Start by adding your products
+              </p>
+              <p className="mt-0.5 text-sm text-muted">
+                Your menu is what customers will see in your storefront.
+              </p>
+            </div>
+          </div>
           <button
             type="button"
             onClick={() => {
               sounds.playTap();
               onNavigate("/dashboard/products");
             }}
-            className="btn-primary mt-5"
+            className="btn-primary"
           >
+            <Plus size={16} weight="bold" />
             Add products
           </button>
         </div>
       )}
 
-      <div className="neo-card overflow-hidden p-0">
-        <div className="flex items-center justify-between border-b-2 border-dashed border-line dark:border-[#242A3D] px-6 py-4">
-          <div>
-            <h2 className="font-serif-display text-xl font-bold text-ink">
-              Recent orders
-            </h2>
-            <p className="mt-0.5 text-xs text-muted">
-              Latest incoming orders across all dates
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              sounds.playTap();
-              onNavigate("/dashboard/orders");
-            }}
-            className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-primary hover:underline cursor-pointer"
-          >
-            View all
-            <ArrowUpRight size={14} weight="bold" />
-          </button>
-        </div>
-        <div className="divide-y divide-line dark:divide-[#1E2333]">
-          {recentOrders.length === 0 && (
-            <p className="p-8 text-center text-sm text-muted">
-              No orders yet. Share your store link to get your first order.
-            </p>
-          )}
-          {recentOrders.map((o) => (
-            <Link
-              key={o.id}
-              href={`/dashboard/orders/${o.id}`}
-              onClick={() => sounds.playTap()}
-              className="flex items-center justify-between px-6 py-4 transition-colors hover:bg-violet-tint/50 dark:hover:bg-[#1C2030]"
+      {/* Executive 12-Col Grid: Recent Orders + Quick Actions */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="neo-card overflow-hidden p-0 lg:col-span-8">
+          <div className="flex items-center justify-between border-b-2 border-dashed border-line dark:border-[#242A3D] px-6 py-5">
+            <div>
+              <h2 className="font-serif-display text-2xl font-bold text-ink">
+                Recent orders
+              </h2>
+              <p className="mt-0.5 text-xs text-muted">
+                Latest incoming orders across all dates
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playTap();
+                onNavigate("/dashboard/orders");
+              }}
+              className="btn-outline px-4 py-2 text-xs min-h-[36px]"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-tint text-primary">
-                  <Receipt size={16} weight="bold" />
-                </span>
-                <div className="min-w-0">
-                  <p className="font-tabular text-sm font-bold text-ink">
-                    {o.order_number}
+              View all
+              <ArrowUpRight size={14} weight="bold" />
+            </button>
+          </div>
+          <div className="divide-y divide-line dark:divide-[#1E2333]">
+            {recentOrders.length === 0 && (
+              <p className="p-12 text-center text-sm text-muted">
+                No orders yet. Share your store link to get your first order.
+              </p>
+            )}
+            {recentOrders.map((o) => (
+              <Link
+                key={o.id}
+                href={`/dashboard/orders/${o.id}`}
+                onClick={() => sounds.playTap()}
+                className="flex items-center justify-between px-6 py-4 transition-colors hover:bg-violet-tint/50 dark:hover:bg-[#1C2030]"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-tint text-primary">
+                    <Receipt size={17} weight="bold" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-tabular text-sm font-extrabold text-ink">
+                      {o.order_number}
+                    </p>
+                    <p className="truncate text-xs text-muted">
+                      {o.customer_name} ·{" "}
+                      <span className="font-tabular">
+                        {o.pickup_date ?? "—"}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="font-tabular text-base font-extrabold text-ink">
+                    {formatRM(o.total_amount)}
                   </p>
-                  <p className="truncate text-xs text-muted">
-                    {o.customer_name} ·{" "}
-                    <span className="font-tabular">{o.pickup_date ?? "—"}</span>
+                  <p className="text-[11px] font-semibold capitalize text-muted">
+                    {o.status} · {o.payment_status}
                   </p>
                 </div>
-              </div>
-              <div className="shrink-0 text-right">
-                <p className="font-tabular text-sm font-extrabold text-ink">
-                  {formatRM(o.total_amount)}
-                </p>
-                <p className="text-[11px] font-semibold capitalize text-muted">
-                  {o.status} · {o.payment_status}
-                </p>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Right Executive Panel: Quick Actions & Store Pulse */}
+        <div className="space-y-5 lg:col-span-4">
+          <div className="card-warm p-6">
+            <span className="badge-soft">Quick Actions</span>
+            <h3 className="font-serif-display mt-3 text-xl font-bold text-ink">
+              Daily Workflow
+            </h3>
+            <p className="mt-1 text-xs text-muted">
+              Jump straight to kitchen prep, menu updates, or AI order entry.
+            </p>
+            <div className="mt-5 space-y-2.5">
+              <button
+                type="button"
+                onClick={() => onNavigate("/dashboard/production")}
+                className="card-soft flex w-full items-center justify-between px-4 py-3 text-left text-sm font-bold text-ink hover:border-primary transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2.5">
+                  <CookingPot size={17} weight="bold" className="text-primary" />
+                  Production Planner
+                </span>
+                <ArrowUpRight size={15} weight="bold" className="text-muted" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate("/dashboard/ai-parser")}
+                className="card-soft flex w-full items-center justify-between px-4 py-3 text-left text-sm font-bold text-ink hover:border-primary transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Sparkle size={17} weight="bold" className="text-primary" />
+                  AI WhatsApp Parser
+                </span>
+                <ArrowUpRight size={15} weight="bold" className="text-muted" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate("/dashboard/products")}
+                className="card-soft flex w-full items-center justify-between px-4 py-3 text-left text-sm font-bold text-ink hover:border-primary transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Basket size={17} weight="bold" className="text-primary" />
+                  Manage Menu ({productCount})
+                </span>
+                <ArrowUpRight size={15} weight="bold" className="text-muted" />
+              </button>
+            </div>
+          </div>
+
+          <div className="card-soft p-6">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
+              Store Status
+            </p>
+            <div className="mt-2 flex items-center justify-between">
+              <span className="text-sm font-bold text-ink">
+                {business.published ? "Publicly Live" : "Draft Mode"}
+              </span>
+              <span
+                className={`badge border text-[10px] uppercase tracking-wider ${
+                  business.published
+                    ? "border-emerald-300 bg-emerald-100 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                    : "border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                }`}
+              >
+                {business.published ? "Active" : "Hidden"}
+              </span>
+            </div>
+            <p className="font-tabular mt-2 truncate text-xs text-muted">
+              /s/{business.slug}
+            </p>
+          </div>
         </div>
       </div>
     </div>
@@ -250,33 +333,33 @@ export function CustomersView({
   );
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
         chip="Directory"
         title="Customers"
         subtitle="Everyone who has ordered from your store and their loyalty points"
-        icon={<Users size={18} weight="bold" />}
+        icon={<Users size={20} weight="bold" />}
       />
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-5">
         <StatCard
           label="Total Customers"
           value={customers.length}
-          icon={<Users size={18} weight="bold" />}
+          icon={<Users size={19} weight="bold" />}
           tone="violet"
           hint="Unique buyers recorded"
         />
         <StatCard
           label="Loyalty Members"
           value={memberCount}
-          icon={<UserCheck size={18} weight="bold" />}
+          icon={<UserCheck size={19} weight="bold" />}
           tone="green"
           hint="Registered accounts earning points"
         />
       </div>
 
       <div className="neo-card overflow-hidden p-0">
-        <div className="flex items-center justify-between border-b-2 border-dashed border-line dark:border-[#242A3D] px-6 py-3.5">
+        <div className="flex items-center justify-between border-b-2 border-dashed border-line dark:border-[#242A3D] px-6 py-4">
           <span className="text-[11px] font-bold uppercase tracking-wider text-muted">
             Customer List
           </span>
@@ -287,7 +370,7 @@ export function CustomersView({
 
         <div className="divide-y divide-line dark:divide-[#1E2333]">
           {customers.length === 0 && (
-            <p className="p-10 text-center text-sm text-muted">
+            <p className="p-12 text-center text-sm text-muted">
               No customers yet.
             </p>
           )}
@@ -314,7 +397,7 @@ export function CustomersView({
                   </p>
                 </div>
                 {points !== undefined && (
-                  <span className="font-tabular badge border border-primary/25 bg-violet-tint px-3 py-1 text-xs font-bold text-primary">
+                  <span className="font-tabular badge border border-primary/25 bg-violet-tint px-3.5 py-1.5 text-xs font-bold text-primary">
                     <Gift size={13} weight="bold" />
                     {points} pts
                   </span>
@@ -356,12 +439,12 @@ export function ProductionView({ orders }: { orders: OrderWithItems[] }) {
   }, [orders, date]);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
         chip="Kitchen Prep"
         title="Production Planner"
         subtitle={`Exact quantities to prepare for ${date}`}
-        icon={<CookingPot size={18} weight="bold" />}
+        icon={<CookingPot size={20} weight="bold" />}
         actions={
           <div className="flex items-center gap-2">
             <input
@@ -377,25 +460,25 @@ export function ProductionView({ orders }: { orders: OrderWithItems[] }) {
         }
       />
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-5">
         <StatCard
           label="Total Pieces"
           value={totalPieces}
-          icon={<Package size={18} weight="bold" />}
+          icon={<Package size={19} weight="bold" />}
           tone="violet"
           hint="Units to prepare for this date"
         />
         <StatCard
           label="Scheduled Orders"
           value={dayOrders.length}
-          icon={<Receipt size={18} weight="bold" />}
+          icon={<Receipt size={19} weight="bold" />}
           tone="green"
           hint={`Est. ${formatRM(totalRevenue)}`}
         />
       </div>
 
       <div className="neo-card overflow-hidden p-0">
-        <div className="flex items-center justify-between border-b-2 border-dashed border-line dark:border-[#242A3D] px-6 py-3.5">
+        <div className="flex items-center justify-between border-b-2 border-dashed border-line dark:border-[#242A3D] px-6 py-4">
           <span className="text-[11px] font-bold uppercase tracking-wider text-muted">
             Prep Sheet
           </span>
@@ -405,16 +488,16 @@ export function ProductionView({ orders }: { orders: OrderWithItems[] }) {
         </div>
 
         {rows.length === 0 ? (
-          <p className="p-10 text-center text-sm text-muted">
+          <p className="p-12 text-center text-sm text-muted">
             No orders scheduled for this date.
           </p>
         ) : (
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-line dark:border-[#1E2333] text-left text-[11px] font-bold uppercase tracking-wider text-muted">
-                <th className="px-6 py-3">Product</th>
-                <th className="px-6 py-3 text-right">Required</th>
-                <th className="px-6 py-3 text-right">Revenue</th>
+                <th className="px-6 py-3.5">Product</th>
+                <th className="px-6 py-3.5 text-right">Required</th>
+                <th className="px-6 py-3.5 text-right">Revenue</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line dark:divide-[#1E2333]">
@@ -423,11 +506,11 @@ export function ProductionView({ orders }: { orders: OrderWithItems[] }) {
                   key={name}
                   className="transition-colors hover:bg-violet-tint/40 dark:hover:bg-[#1C2030]"
                 >
-                  <td className="px-6 py-3.5 font-bold text-ink">{name}</td>
-                  <td className="font-tabular px-6 py-3.5 text-right font-extrabold text-primary">
+                  <td className="px-6 py-4 font-bold text-ink">{name}</td>
+                  <td className="font-tabular px-6 py-4 text-right font-extrabold text-primary">
                     {t.qty} pcs
                   </td>
-                  <td className="font-tabular px-6 py-3.5 text-right font-semibold text-ink">
+                  <td className="font-tabular px-6 py-4 text-right font-semibold text-ink">
                     {formatRM(t.revenue)}
                   </td>
                 </tr>

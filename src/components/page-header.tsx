@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 
-/** Page header card: uppercase chip + serif title + subtitle + right-side actions */
+/** Page header card: architectural chip + Fraunces serif title + subtitle + right-side actions */
 export function PageHeader({
   chip,
   title,
@@ -15,35 +15,31 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="neo-card flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
+    <div className="neo-card flex flex-wrap items-center justify-between gap-5 p-6 sm:p-8">
       <div className="min-w-0">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           {icon && (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-line-dark dark:border-[#283046] bg-violet-tint text-primary shadow-[2px_2px_0px_#18181b] dark:shadow-none">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-line-dark dark:border-[#283046] bg-violet-tint text-primary shadow-[2px_2px_0px_#1a1a1a] dark:shadow-none">
               {icon}
             </span>
           )}
-          <span className="badge-editorial">
-            {chip}
-          </span>
+          <span className="badge-editorial">{chip}</span>
         </div>
-        <h1 className="font-serif-display mt-2.5 text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 className="font-serif-display mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           {title}
         </h1>
         {subtitle && (
-          <p className="mt-1 text-xs font-medium text-muted sm:text-sm">
-            {subtitle}
-          </p>
+          <p className="mt-1.5 text-sm font-medium text-muted">{subtitle}</p>
         )}
       </div>
       {actions && (
-        <div className="flex flex-wrap items-center gap-2.5">{actions}</div>
+        <div className="flex flex-wrap items-center gap-3">{actions}</div>
       )}
     </div>
   );
 }
 
-/** Stat card matching TAPAU POS OwnerDashboard KPI cards */
+/** Stat card matching TAPAU POS OwnerDashboard KPI cards with GanSpace breathing room */
 export function StatCard({
   label,
   value,
@@ -70,23 +66,23 @@ export function StatCard({
   };
 
   return (
-    <div className="neo-card flex min-h-[136px] flex-col justify-between p-5">
+    <div className="neo-card flex min-h-[156px] flex-col justify-between p-6">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
           {label}
         </p>
         <span
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${toneStyles[tone]}`}
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border ${toneStyles[tone]}`}
         >
           {icon}
         </span>
       </div>
-      <div className="mt-2">
-        <p className="font-tabular text-2xl font-extrabold leading-none tracking-tight text-ink sm:text-[28px]">
+      <div className="mt-3">
+        <p className="font-tabular text-3xl font-extrabold leading-none tracking-tight text-ink sm:text-4xl">
           {value}
         </p>
         {hint && (
-          <p className="mt-2 text-xs font-medium text-muted">{hint}</p>
+          <p className="mt-2.5 text-xs font-medium text-muted">{hint}</p>
         )}
       </div>
     </div>

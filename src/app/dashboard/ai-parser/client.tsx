@@ -137,7 +137,7 @@ export function AIParserClient({ products }: { products: Product[] }) {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
         chip="AI Extraction"
         title="AI Order Parser"

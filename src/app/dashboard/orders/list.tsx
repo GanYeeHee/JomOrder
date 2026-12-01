@@ -39,7 +39,7 @@ export function OrdersList({ orders }: { orders: Order[] }) {
     filter === "all" ? orders : orders.filter((o) => o.status === filter);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
         chip="Order Book"
         title="Orders"
