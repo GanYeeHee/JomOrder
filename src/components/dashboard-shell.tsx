@@ -20,19 +20,36 @@ import {
   Storefront,
 } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
+import type { Business, Category, Product } from "@/lib/types";
 import { sounds } from "@/utils/audio";
 import { ThemeToggleButton, SoundToggleButton } from "./theme-sound-controls";
+import {
+  OverviewView,
+  CustomersView,
+  ProductionView,
+  type OrderWithItems,
+  type CustomerRow,
+  type MemberRow,
+} from "./dashboard-views";
+import { OrdersList } from "@/app/dashboard/orders/list";
+import { ProductsManager } from "@/app/dashboard/products/manager";
+import { AIParserClient } from "@/app/dashboard/ai-parser/client";
+import { SettingsForm } from "@/app/dashboard/settings/form";
+
+export interface DashboardInitialData {
+  orders: OrderWithItems[];
+  products: Product[];
+  categories: Category[];
+  customers: CustomerRow[];
+  members: MemberRow[];
+}
 
 interface DashboardShellProps {
-  business: {
-    id: string;
-    name: string;
-    slug: string;
-    published: boolean;
-  } | null;
+  business: Business | null;
   profile: {
     full_name: string | null;
   } | null;
+  initialData: DashboardInitialData | null;
   children: React.ReactNode;
 }
 
@@ -56,27 +73,46 @@ const OPERATIONS_NAV: NavItem[] = [
   { href: "/dashboard/settings", label: "Settings", icon: GearSix },
 ];
 
-const MOBILE_TABS = [
+const MOBILE_TABS: NavItem[] = [
   { href: "/dashboard", label: "Overview", icon: SquaresFour, exact: true },
   { href: "/dashboard/orders", label: "Orders", icon: Receipt },
   { href: "/dashboard/products", label: "Products", icon: Basket },
   { href: "/dashboard/production", label: "Prep", icon: CookingPot },
 ];
 
+const TAB_ROUTES = new Set([
+  "/dashboard",
+  "/dashboard/orders",
+  "/dashboard/products",
+  "/dashboard/customers",
+  "/dashboard/production",
+  "/dashboard/ai-parser",
+  "/dashboard/settings",
+]);
+
 export function DashboardShell({
   business,
   profile,
+  initialData,
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [clientRoute, setClientRoute] = useState<string>(pathname);
 
   useEffect(() => {
-    setPendingHref(null);
+    setClientRoute(pathname);
   }, [pathname]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setClientRoute(window.location.pathname);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   useEffect(() => {
     try {
@@ -100,9 +136,22 @@ export function DashboardShell({
     });
   };
 
-  const activePath = pendingHref ?? pathname;
+  const navigateTab = (href: string) => {
+    sounds.playTap();
+    setMobileMenuOpen(false);
+    if (business && initialData && TAB_ROUTES.has(clientRoute) && TAB_ROUTES.has(href)) {
+      setClientRoute(href);
+      if (window.location.pathname !== href) {
+        window.history.pushState(null, "", href);
+      }
+    } else {
+      setClientRoute(href);
+      router.push(href);
+    }
+  };
+
   const isActive = (href: string, exact?: boolean) =>
-    exact ? activePath === href : activePath.startsWith(href);
+    exact ? clientRoute === href : clientRoute.startsWith(href);
 
   const handleSignOut = async () => {
     sounds.playTap();
@@ -119,9 +168,52 @@ export function DashboardShell({
     .slice(0, 2)
     .toUpperCase();
 
+  const renderClientTab = () => {
+    if (!business || !initialData || !TAB_ROUTES.has(clientRoute)) {
+      return children;
+    }
+
+    switch (clientRoute) {
+      case "/dashboard":
+        return (
+          <OverviewView
+            business={business}
+            orders={initialData.orders}
+            productCount={initialData.products.length}
+            onNavigate={navigateTab}
+          />
+        );
+      case "/dashboard/orders":
+        return <OrdersList orders={initialData.orders} />;
+      case "/dashboard/products":
+        return (
+          <ProductsManager
+            businessId={business.id}
+            initialProducts={initialData.products}
+            initialCategories={initialData.categories}
+          />
+        );
+      case "/dashboard/customers":
+        return (
+          <CustomersView
+            customers={initialData.customers}
+            members={initialData.members}
+          />
+        );
+      case "/dashboard/production":
+        return <ProductionView orders={initialData.orders} />;
+      case "/dashboard/ai-parser":
+        return <AIParserClient products={initialData.products} />;
+      case "/dashboard/settings":
+        return <SettingsForm business={business} />;
+      default:
+        return children;
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-1 flex-col bg-background">
-      {/* Top Header (TAPAU POS style — solid surface for 0ms paint latency) */}
+      {/* Top Header */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line dark:border-[#202538] bg-surface dark:bg-[#0E1118] px-3 py-2.5 sm:px-6 select-none">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <button
@@ -136,10 +228,10 @@ export function DashboardShell({
             <List size={18} weight="bold" />
           </button>
 
-          <Link
-            href="/dashboard"
-            onClick={() => sounds.playTap()}
-            className="flex items-center gap-2.5 shrink-0"
+          <button
+            type="button"
+            onClick={() => navigateTab("/dashboard")}
+            className="flex items-center gap-2.5 shrink-0 cursor-pointer"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-xl border-[1.5px] border-line-dark dark:border-[#283046] bg-violet-tint text-xs font-extrabold text-primary shadow-[1.5px_1.5px_0px_#18181b] dark:shadow-none">
               {initials}
@@ -147,7 +239,7 @@ export function DashboardShell({
             <span className="text-base font-extrabold tracking-tight text-ink sm:text-lg">
               Jom<span className="text-primary">Order</span>
             </span>
-          </Link>
+          </button>
 
           {business && (
             <div className="hidden items-center gap-2 rounded-full border border-line dark:border-[#283046] bg-surface-soft dark:bg-[#161A26] px-3 py-1 sm:flex">
@@ -172,7 +264,7 @@ export function DashboardShell({
               href={`/s/${business.slug}`}
               target="_blank"
               onClick={() => sounds.playTap()}
-              className="hidden items-center gap-1.5 rounded-xl border border-line-dark/20 dark:border-[#283046] bg-violet-tint px-3 py-1.5 text-xs font-bold text-primary hover:border-primary transition-[transform,box-shadow,background-color,border-color,color] sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-xl border border-line-dark/20 dark:border-[#283046] bg-violet-tint px-3 py-1.5 text-xs font-bold text-primary hover:border-primary transition-all sm:inline-flex"
             >
               <Storefront size={14} weight="bold" />
               <span>Storefront</span>
@@ -185,7 +277,7 @@ export function DashboardShell({
             type="button"
             onClick={handleSignOut}
             title="Log out"
-            className="hidden h-9 items-center gap-1.5 rounded-xl border border-line-dark/20 dark:border-[#283046] bg-surface-soft dark:bg-[#161A26] px-3 text-xs font-bold text-muted hover:border-red-400 hover:text-red-500 transition-[transform,box-shadow,background-color,border-color,color] md:inline-flex cursor-pointer"
+            className="hidden h-9 items-center gap-1.5 rounded-xl border border-line-dark/20 dark:border-[#283046] bg-surface-soft dark:bg-[#161A26] px-3 text-xs font-bold text-muted hover:border-red-400 hover:text-red-500 transition-all md:inline-flex cursor-pointer"
           >
             <SignOut size={15} weight="bold" />
             <span className="hidden lg:inline">Log out</span>
@@ -194,9 +286,9 @@ export function DashboardShell({
       </header>
 
       <div className="flex flex-1 min-h-0">
-        {/* Collapsible Desktop Sidebar (TAPAU POS style) */}
+        {/* Collapsible Desktop Sidebar */}
         <aside
-          className={`hidden md:flex flex-col border-r border-line dark:border-[#202538] bg-surface dark:bg-[#0E1118] transition-[transform,box-shadow,background-color,border-color,color] duration-200 shrink-0 ${
+          className={`hidden md:flex flex-col border-r border-line dark:border-[#202538] bg-surface dark:bg-[#0E1118] transition-all duration-150 shrink-0 ${
             collapsed ? "w-[72px] px-2.5" : "w-60 px-3.5"
           } py-4`}
         >
@@ -225,15 +317,12 @@ export function DashboardShell({
               const Icon = item.icon;
               const active = isActive(item.href, item.exact);
               return (
-                <Link
+                <button
                   key={item.href}
-                  href={item.href}
-                  onClick={() => {
-                    sounds.playTap();
-                    setPendingHref(item.href);
-                  }}
+                  type="button"
+                  onClick={() => navigateTab(item.href)}
                   title={collapsed ? item.label : undefined}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-left cursor-pointer ${
                     collapsed ? "justify-center px-0" : ""
                   } ${
                     active
@@ -241,9 +330,13 @@ export function DashboardShell({
                       : "border border-transparent text-muted hover:bg-surface-soft dark:hover:bg-[#161A26] hover:text-ink"
                   }`}
                 >
-                  <Icon size={18} weight={active ? "fill" : "bold"} className="shrink-0" />
+                  <Icon
+                    size={18}
+                    weight={active ? "fill" : "bold"}
+                    className="shrink-0"
+                  />
                   {!collapsed && <span className="truncate">{item.label}</span>}
-                </Link>
+                </button>
               );
             })}
           </nav>
@@ -261,15 +354,12 @@ export function DashboardShell({
               const Icon = item.icon;
               const active = isActive(item.href);
               return (
-                <Link
+                <button
                   key={item.href}
-                  href={item.href}
-                  onClick={() => {
-                    sounds.playTap();
-                    setPendingHref(item.href);
-                  }}
+                  type="button"
+                  onClick={() => navigateTab(item.href)}
                   title={collapsed ? item.label : undefined}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-left cursor-pointer ${
                     collapsed ? "justify-center px-0" : ""
                   } ${
                     active
@@ -277,14 +367,17 @@ export function DashboardShell({
                       : "border border-transparent text-muted hover:bg-surface-soft dark:hover:bg-[#161A26] hover:text-ink"
                   }`}
                 >
-                  <Icon size={18} weight={active ? "fill" : "bold"} className="shrink-0" />
+                  <Icon
+                    size={18}
+                    weight={active ? "fill" : "bold"}
+                    className="shrink-0"
+                  />
                   {!collapsed && <span className="truncate">{item.label}</span>}
-                </Link>
+                </button>
               );
             })}
           </nav>
 
-          {/* Bottom Merchant Card */}
           {!collapsed && (
             <div className="mt-auto pt-4">
               <div className="rounded-2xl border border-line dark:border-[#242A3D] bg-surface-soft/70 dark:bg-[#141724] p-3">
@@ -306,13 +399,13 @@ export function DashboardShell({
           )}
         </aside>
 
-        {/* Main Workspace Content */}
+        {/* Main Workspace Content (0ms instant switch for all 7 tabs!) */}
         <main className="flex-1 min-w-0 px-4 py-5 pb-24 md:px-8 md:py-7 md:pb-10">
-          {children}
+          {renderClientTab()}
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation Bar (TAPAU POS style) */}
+      {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile Navigation"
         className="md:hidden fixed bottom-0 inset-x-0 z-30 flex h-14 items-center justify-around border-t border-line dark:border-[#202538] bg-surface dark:bg-[#0E1118] pb-safe shadow-[0_-2px_10px_rgba(0,0,0,0.06)] select-none"
@@ -321,23 +414,22 @@ export function DashboardShell({
           const Icon = tab.icon;
           const active = isActive(tab.href, tab.exact);
           return (
-            <Link
+            <button
               key={tab.href}
-              href={tab.href}
-              onClick={() => {
-                sounds.playTap();
-                setPendingHref(tab.href);
-              }}
-              className={`relative flex flex-1 flex-col items-center justify-center h-full py-1 ${
+              type="button"
+              onClick={() => navigateTab(tab.href)}
+              className={`relative flex flex-1 flex-col items-center justify-center h-full py-1 cursor-pointer ${
                 active ? "text-primary font-extrabold" : "text-muted font-medium"
               }`}
             >
               <Icon size={20} weight={active ? "fill" : "bold"} />
-              <span className="mt-0.5 text-[10px] leading-tight">{tab.label}</span>
+              <span className="mt-0.5 text-[10px] leading-tight">
+                {tab.label}
+              </span>
               {active && (
                 <span className="absolute top-0 h-0.5 w-8 rounded-full bg-primary" />
               )}
-            </Link>
+            </button>
           );
         })}
         <button
@@ -357,7 +449,7 @@ export function DashboardShell({
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/50"
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="relative z-10 flex w-72 max-w-[82vw] flex-col border-r border-line dark:border-[#202538] bg-surface dark:bg-[#0E1118] p-5 shadow-2xl">
@@ -384,20 +476,17 @@ export function DashboardShell({
                 const Icon = item.icon;
                 const active = isActive(item.href, item.exact);
                 return (
-                  <Link
+                  <button
                     key={item.href}
-                    href={item.href}
-                    onClick={() => {
-                      sounds.playTap();
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold ${
+                    type="button"
+                    onClick={() => navigateTab(item.href)}
+                    className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold text-left cursor-pointer ${
                       active ? "nav-active" : "text-muted hover:text-ink"
                     }`}
                   >
                     <Icon size={18} weight={active ? "fill" : "bold"} />
                     <span>{item.label}</span>
-                  </Link>
+                  </button>
                 );
               })}
             </div>
