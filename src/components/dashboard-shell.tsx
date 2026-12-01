@@ -238,9 +238,18 @@ export function DashboardShell({
             onClick={() => navigateTab("/dashboard")}
             className="flex items-center gap-2.5 shrink-0 cursor-pointer"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl border-[1.5px] border-line-dark dark:border-[#283046] bg-violet-tint text-xs font-extrabold text-primary shadow-[1.5px_1.5px_0px_#18181b] dark:shadow-none">
-              {initials}
-            </span>
+            {business?.logo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={business.logo_url}
+                alt={business.name}
+                className="h-9 w-9 rounded-xl border-[1.5px] border-line-dark dark:border-[#283046] object-cover shadow-[1.5px_1.5px_0px_#18181b] dark:shadow-none"
+              />
+            ) : (
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border-[1.5px] border-line-dark dark:border-[#283046] bg-violet-tint text-xs font-extrabold text-primary shadow-[1.5px_1.5px_0px_#18181b] dark:shadow-none">
+                {initials}
+              </span>
+            )}
             <span className="text-base font-extrabold tracking-tight text-ink sm:text-lg">
               Jom<span className="text-primary">Order</span>
             </span>

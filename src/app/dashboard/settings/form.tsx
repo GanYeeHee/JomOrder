@@ -1,8 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { GearSix, Copy, Check } from "@phosphor-icons/react";
+import {
+  GearSix,
+  Copy,
+  Check,
+  UploadSimple,
+  Image as ImageIcon,
+  Trash,
+  Storefront,
+} from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import type { Business } from "@/lib/types";
 import { PageHeader } from "@/components/page-header";
@@ -17,31 +25,102 @@ export function SettingsForm({ business }: { business: Business }) {
     whatsapp: business.whatsapp_phone,
     published: business.published,
   });
+
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [logoUrl, setLogoUrl] = useState<string | null>(business.logo_url);
+  const [coverUrl, setCoverUrl] = useState<string | null>(business.cover_url);
+  const [logoPreview, setLogoPreview] = useState<string | null>(
+    business.logo_url,
+  );
+  const [coverPreview, setCoverPreview] = useState<string | null>(
+    business.cover_url,
+  );
+
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const storeUrl = `${origin}/s/${business.slug}`;
 
+  useEffect(() => {
+    if (!logoFile) return;
+    const url = URL.createObjectURL(logoFile);
+    setLogoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [logoFile]);
+
+  useEffect(() => {
+    if (!coverFile) return;
+    const url = URL.createObjectURL(coverFile);
+    setCoverPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [coverFile]);
+
+  async function uploadAsset(
+    file: File,
+    kind: "logo" | "cover",
+  ): Promise<string> {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const ext = file.name.split(".").pop() || "png";
+    const path = `${user!.id}/store-${kind}.${ext}`;
+    const { error: upErr } = await supabase.storage
+      .from("jomorder")
+      .upload(path, file, { upsert: true });
+    if (upErr) throw upErr;
+    const { data } = supabase.storage.from("jomorder").getPublicUrl(path);
+    return `${data.publicUrl}?t=${Date.now()}`;
+  }
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     sounds.playTap();
     setLoading(true);
     setSaved(false);
-    await supabase
-      .from("businesses")
-      .update({
-        name: form.name,
-        description: form.description || null,
-        whatsapp_phone: form.whatsapp,
-        published: form.published,
-      })
-      .eq("id", business.id);
-    setLoading(false);
-    setSaved(true);
-    sounds.playCheckoutSuccess();
-    router.refresh();
+    setError(null);
+
+    try {
+      let nextLogo = logoUrl;
+      let nextCover = coverUrl;
+
+      if (logoFile) {
+        nextLogo = await uploadAsset(logoFile, "logo");
+        setLogoUrl(nextLogo);
+        setLogoFile(null);
+      }
+      if (coverFile) {
+        nextCover = await uploadAsset(coverFile, "cover");
+        setCoverUrl(nextCover);
+        setCoverFile(null);
+      }
+
+      const { error: dbErr } = await supabase
+        .from("businesses")
+        .update({
+          name: form.name.trim(),
+          description: form.description.trim() || null,
+          whatsapp_phone: form.whatsapp.trim(),
+          published: form.published,
+          logo_url: nextLogo,
+          cover_url: nextCover,
+        })
+        .eq("id", business.id);
+
+      if (dbErr) throw dbErr;
+
+      setLoading(false);
+      setSaved(true);
+      sounds.playCheckoutSuccess();
+      router.refresh();
+    } catch (err: unknown) {
+      sounds.playWarning();
+      setError(err instanceof Error ? err.message : "Failed to save settings");
+      setLoading(false);
+    }
   }
 
   async function copyLink() {
@@ -55,13 +134,13 @@ export function SettingsForm({ business }: { business: Business }) {
     <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
         chip="Configuration"
-        title="Store Settings"
-        subtitle="Manage your storefront link, WhatsApp number, and visibility"
+        title="Store Settings & Branding"
+        subtitle="Upload your store logo & banner, and manage your storefront link"
         icon={<GearSix size={18} weight="bold" />}
       />
 
       {/* Share link */}
-      <div className="card-soft p-6">
+      <div className="card-soft p-5 sm:p-6">
         <p className="label">Your store link</p>
         <div className="mt-1 flex gap-2">
           <input
@@ -92,59 +171,205 @@ export function SettingsForm({ business }: { business: Business }) {
         </p>
       </div>
 
-      <form onSubmit={save} className="neo-card space-y-4 p-6">
-        <div>
-          <label className="label">Business name</label>
-          <input
-            required
-            className="input"
-            value={form.name}
-            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-          />
+      <form onSubmit={save} className="grid gap-6 lg:grid-cols-12">
+        {/* Left: Store Branding (Logo + Banner) */}
+        <div className="neo-card space-y-5 p-6 lg:col-span-5">
+          <div>
+            <h2 className="font-serif-display text-lg font-bold text-ink">
+              Storefront Branding
+            </h2>
+            <p className="mt-0.5 text-xs text-muted">
+              Make your store memorable with a logo and cover banner.
+            </p>
+          </div>
+
+          {/* Cover Banner Upload */}
+          <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className="label mb-0">Cover Banner (布条)</label>
+              {coverPreview && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playTap();
+                    setCoverFile(null);
+                    setCoverUrl(null);
+                    setCoverPreview(null);
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 hover:underline cursor-pointer"
+                >
+                  <Trash size={12} weight="bold" />
+                  Remove
+                </button>
+              )}
+            </div>
+            <label className="card-soft relative flex h-36 w-full cursor-pointer flex-col items-center justify-center overflow-hidden border-dashed hover:border-primary transition-colors">
+              {coverPreview ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={coverPreview}
+                  alt="Store cover banner"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex flex-col items-center text-center px-4">
+                  <ImageIcon
+                    size={26}
+                    weight="bold"
+                    className="text-primary"
+                  />
+                  <span className="mt-1.5 text-xs font-bold text-ink">
+                    Upload Cover Banner
+                  </span>
+                  <span className="mt-0.5 text-[11px] text-muted">
+                    Recommended 1200 × 400px (JPG / PNG)
+                  </span>
+                </div>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) {
+                    sounds.playTap();
+                    setCoverFile(f);
+                  }
+                }}
+              />
+            </label>
+          </div>
+
+          {/* Logo Upload */}
+          <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className="label mb-0">Store Logo</label>
+              {logoPreview && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playTap();
+                    setLogoFile(null);
+                    setLogoUrl(null);
+                    setLogoPreview(null);
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 hover:underline cursor-pointer"
+                >
+                  <Trash size={12} weight="bold" />
+                  Remove
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-4">
+              {logoPreview ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={logoPreview}
+                  alt="Store logo"
+                  className="h-20 w-20 shrink-0 rounded-2xl border-[1.5px] border-line-dark dark:border-[#283046] object-cover shadow-[2px_2px_0px_#1a1a1a] dark:shadow-none"
+                />
+              ) : (
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-dashed border-line-dark/40 dark:border-[#283046] bg-violet-tint text-primary">
+                  <Storefront size={28} weight="bold" />
+                </div>
+              )}
+              <label className="btn-outline min-h-[40px] px-4 py-2 text-xs">
+                <UploadSimple size={14} weight="bold" />
+                {logoPreview ? "Change Logo" : "Upload Logo"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) {
+                      sounds.playTap();
+                      setLogoFile(f);
+                    }
+                  }}
+                />
+              </label>
+            </div>
+          </div>
         </div>
-        <div>
-          <label className="label">Description</label>
-          <textarea
-            className="input min-h-20"
-            value={form.description}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, description: e.target.value }))
-            }
-          />
-        </div>
-        <div>
-          <label className="label">
-            WhatsApp number (receives order notifications)
+
+        {/* Right: Store Details */}
+        <div className="neo-card space-y-4 p-6 lg:col-span-7">
+          <div>
+            <h2 className="font-serif-display text-lg font-bold text-ink">
+              Store Details
+            </h2>
+            <p className="mt-0.5 text-xs text-muted">
+              Shown on your storefront header and WhatsApp order summaries.
+            </p>
+          </div>
+
+          <div>
+            <label className="label">Business name</label>
+            <input
+              required
+              className="input"
+              value={form.name}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, name: e.target.value }))
+              }
+            />
+          </div>
+          <div>
+            <label className="label">Description</label>
+            <textarea
+              className="input min-h-24"
+              value={form.description}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, description: e.target.value }))
+              }
+              placeholder="Homemade traditional kuih, fresh daily."
+            />
+          </div>
+          <div>
+            <label className="label">
+              WhatsApp number (receives order notifications)
+            </label>
+            <input
+              required
+              className="input font-tabular"
+              value={form.whatsapp}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, whatsapp: e.target.value }))
+              }
+            />
+          </div>
+          <label className="flex items-center gap-2.5 pt-1 text-sm font-semibold text-ink cursor-pointer">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-primary"
+              checked={form.published}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, published: e.target.checked }))
+              }
+            />
+            Store is published (visible to customers)
           </label>
-          <input
-            required
-            className="input font-tabular"
-            value={form.whatsapp}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, whatsapp: e.target.value }))
-            }
-          />
+
+          {error && (
+            <p className="text-xs font-semibold text-red-600 dark:text-red-400">
+              {error}
+            </p>
+          )}
+          {saved && (
+            <p className="flex items-center gap-1.5 text-sm font-bold text-emerald-600 dark:text-emerald-400">
+              <Check size={15} weight="bold" />
+              Settings &amp; branding saved
+            </p>
+          )}
+
+          <div className="pt-2">
+            <button type="submit" disabled={loading} className="btn-primary">
+              {loading ? "Saving..." : "Save settings"}
+            </button>
+          </div>
         </div>
-        <label className="flex items-center gap-2.5 text-sm font-semibold text-ink cursor-pointer">
-          <input
-            type="checkbox"
-            className="h-4 w-4 accent-primary"
-            checked={form.published}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, published: e.target.checked }))
-            }
-          />
-          Store is published (visible to customers)
-        </label>
-        {saved && (
-          <p className="flex items-center gap-1.5 text-sm font-bold text-emerald-600 dark:text-emerald-400">
-            <Check size={15} weight="bold" />
-            Settings saved
-          </p>
-        )}
-        <button type="submit" disabled={loading} className="btn-primary">
-          {loading ? "Saving..." : "Save settings"}
-        </button>
       </form>
     </div>
   );

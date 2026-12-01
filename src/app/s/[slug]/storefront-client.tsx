@@ -243,67 +243,95 @@ export function StorefrontClient({
         </div>
       </header>
 
-      {/* Editorial Storefront Hero Card */}
+      {/* Editorial Storefront Hero Card (with optional Cover Banner & Logo) */}
       <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
-        <div className="card-warm overflow-hidden p-6 sm:p-8">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-[1.5px] border-line-dark dark:border-[#283046] bg-violet-tint font-serif-display text-xl font-extrabold text-primary shadow-[2.5px_2.5px_0px_#1a1a1a] dark:shadow-none sm:h-16 sm:w-16 sm:text-2xl">
-                {storeInitials}
-              </div>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="badge-editorial">Open for Orders</span>
-                  <span className="badge-soft">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    Home Kitchen
-                  </span>
+        <div className="card-warm overflow-hidden p-0">
+          {business.cover_url && (
+            <div className="relative h-40 w-full border-b border-line-dark dark:border-[#242A3D] sm:h-52">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={business.cover_url}
+                alt={`${business.name} banner`}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          )}
+
+          <div className="p-6 sm:p-8">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-4">
+                {business.logo_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={business.logo_url}
+                    alt={`${business.name} logo`}
+                    className={`h-16 w-16 shrink-0 rounded-2xl border-[1.5px] border-line-dark dark:border-[#283046] bg-surface object-cover shadow-[2.5px_2.5px_0px_#1a1a1a] dark:shadow-none sm:h-20 sm:w-20 ${
+                      business.cover_url ? "-mt-12 relative z-10" : ""
+                    }`}
+                  />
+                ) : (
+                  <div
+                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-[1.5px] border-line-dark dark:border-[#283046] bg-violet-tint font-serif-display text-xl font-extrabold text-primary shadow-[2.5px_2.5px_0px_#1a1a1a] dark:shadow-none sm:h-16 sm:w-16 sm:text-2xl ${
+                      business.cover_url ? "-mt-12 relative z-10" : ""
+                    }`}
+                  >
+                    {storeInitials}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="badge-editorial">Open for Orders</span>
+                    <span className="badge-soft">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      Home Kitchen
+                    </span>
+                  </div>
+                  <h1 className="font-serif-display mt-2.5 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                    {business.name}
+                  </h1>
+                  {business.description && (
+                    <p className="mt-1.5 max-w-xl text-sm text-muted">
+                      {business.description}
+                    </p>
+                  )}
                 </div>
-                <h1 className="font-serif-display mt-2.5 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-                  {business.name}
-                </h1>
-                {business.description && (
-                  <p className="mt-1.5 max-w-xl text-sm text-muted">
-                    {business.description}
-                  </p>
-                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
+                <a
+                  href={buildWhatsAppLink(
+                    business.whatsapp_phone,
+                    `Hi ${business.name}, I'd like to ask about your menu!`,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => sounds.playTap()}
+                  className="btn-outline min-h-[40px] px-4 py-2 text-xs"
+                >
+                  <WhatsappLogo
+                    size={15}
+                    weight="fill"
+                    className="text-whatsapp"
+                  />
+                  Chat Seller
+                </a>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
-              <a
-                href={buildWhatsAppLink(
-                  business.whatsapp_phone,
-                  `Hi ${business.name}, I'd like to ask about your menu!`,
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => sounds.playTap()}
-                className="btn-outline min-h-[40px] px-4 py-2 text-xs"
-              >
-                <WhatsappLogo
-                  size={15}
-                  weight="fill"
-                  className="text-whatsapp"
-                />
-                Chat Seller
-              </a>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-dashed border-line dark:border-[#242A3D] pt-4 text-xs font-semibold text-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <Bag size={14} weight="bold" className="text-primary" />
+                Pickup &amp; Delivery
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock size={14} weight="bold" className="text-primary" />
+                Pre-order Ready
+              </span>
+              <span className="font-tabular inline-flex items-center gap-1.5">
+                <Basket size={14} weight="bold" className="text-primary" />
+                {products.length} Menu Items
+              </span>
             </div>
-          </div>
-
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-dashed border-line dark:border-[#242A3D] pt-4 text-xs font-semibold text-muted">
-            <span className="inline-flex items-center gap-1.5">
-              <Bag size={14} weight="bold" className="text-primary" />
-              Pickup &amp; Delivery
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock size={14} weight="bold" className="text-primary" />
-              Pre-order Ready
-            </span>
-            <span className="font-tabular inline-flex items-center gap-1.5">
-              <Basket size={14} weight="bold" className="text-primary" />
-              {products.length} Menu Items
-            </span>
           </div>
         </div>
       </section>
