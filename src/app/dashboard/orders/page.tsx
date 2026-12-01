@@ -1,19 +1,9 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getMerchantContext } from "@/lib/dashboard-context";
 import { OrdersList } from "./list";
 
 export default async function OrdersPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-
-  const { data: business } = await supabase
-    .from("businesses")
-    .select("id")
-    .eq("owner_id", user.id)
-    .maybeSingle();
+  const { supabase, business } = await getMerchantContext();
   if (!business) redirect("/dashboard/onboarding");
 
   const { data: orders } = await supabase

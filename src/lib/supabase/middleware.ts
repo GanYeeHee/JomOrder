@@ -27,9 +27,12 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
+  // Fast local cookie check in middleware (0ms, zero network round-trip).
+  // Authoritative getUser() verification runs once in Server Components via getMerchantContext().
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session?.user ?? null;
 
   const { pathname } = request.nextUrl;
 

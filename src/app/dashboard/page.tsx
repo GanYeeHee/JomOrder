@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getMerchantContext } from "@/lib/dashboard-context";
 import { formatRM } from "@/lib/utils";
 import { PageHeader, StatCard } from "@/components/page-header";
 import {
@@ -18,18 +18,7 @@ import {
 
 export default async function DashboardHome() {
   await connection();
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-
-  const { data: business } = await supabase
-    .from("businesses")
-    .select("*")
-    .eq("owner_id", user.id)
-    .maybeSingle();
-
+  const { supabase, business } = await getMerchantContext();
   if (!business) redirect("/dashboard/onboarding");
 
   const today = new Date().toISOString().slice(0, 10);

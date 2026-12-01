@@ -23,10 +23,10 @@ function LoginForm() {
     setLoading(true);
     setError(null);
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) {
+    const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error || !authData.user) {
       sounds.playWarning();
-      setError(error.message);
+      setError(error?.message ?? "Sign in failed");
       setLoading(false);
       return;
     }
@@ -34,12 +34,11 @@ function LoginForm() {
     const { data } = await supabase
       .from("profiles")
       .select("role")
-      .eq("id", (await supabase.auth.getUser()).data.user!.id)
+      .eq("id", authData.user.id)
       .single();
     const next = params.get("next");
-    if (next) router.push(next);
-    else router.push(data?.role === "merchant" ? "/dashboard" : "/account");
-    router.refresh();
+    if (next) router.replace(next);
+    else router.replace(data?.role === "merchant" ? "/dashboard" : "/account");
   }
 
   return (
