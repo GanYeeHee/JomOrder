@@ -24,6 +24,11 @@ export default async function ProductsPage() {
       businessId={business.id}
       initialProducts={products ?? []}
       initialCategories={categories ?? []}
+      initialOptionTemplates={
+        Array.isArray(business.option_templates)
+          ? business.option_templates
+          : []
+      }
     />
   );
 }

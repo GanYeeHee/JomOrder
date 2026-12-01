@@ -9,77 +9,30 @@ import {
   Eye,
   EyeSlash,
   SlidersHorizontal,
-  Plus,
-  X,
+  Check,
+  ArrowRight,
 } from "@phosphor-icons/react";
-import type {
-  Product,
-  Category,
-  ProductOptionGroup,
-  ProductOptionChoice,
-} from "@/lib/types";
+import type { Product, Category, ProductOptionGroup } from "@/lib/types";
 import { formatRM } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { sounds } from "@/utils/audio";
 
 const supabase = createClient();
 
-const OPTION_PRESETS: Record<string, Omit<ProductOptionGroup, "id">> = {
-  sugar: {
-    name: "甜度 (Sugar Level)",
-    type: "radio",
-    required: true,
-    choices: [
-      { id: "opt_sug_100", name: "正常糖 (100%)", priceModifier: 0, isDefault: true },
-      { id: "opt_sug_70", name: "少糖 (70%)", priceModifier: 0 },
-      { id: "opt_sug_50", name: "半糖 (50%)", priceModifier: 0 },
-      { id: "opt_sug_30", name: "微糖 (30%)", priceModifier: 0 },
-      { id: "opt_sug_0", name: "无糖 (0%)", priceModifier: 0 },
-    ],
-  },
-  ice: {
-    name: "冰量 (Ice Level)",
-    type: "radio",
-    required: true,
-    choices: [
-      { id: "opt_ice_norm", name: "正常冰 (Regular)", priceModifier: 0, isDefault: true },
-      { id: "opt_ice_less", name: "少冰 (Less Ice)", priceModifier: 0 },
-      { id: "opt_ice_none", name: "去冰 (No Ice)", priceModifier: 0 },
-      { id: "opt_ice_warm", name: "温热 (Warm)", priceModifier: 0 },
-    ],
-  },
-  toppings: {
-    name: "加料 (Toppings / Add-ons)",
-    type: "checkbox",
-    required: false,
-    choices: [
-      { id: "opt_top_boba", name: "黑糖珍珠 (Boba Pearls)", priceModifier: 1.0 },
-      { id: "opt_top_coco", name: "椰果 (Coconut Jelly)", priceModifier: 1.0 },
-      { id: "opt_top_grass", name: "嫩仙草 (Grass Jelly)", priceModifier: 1.0 },
-      { id: "opt_top_foam", name: "芝士奶盖 (Cheese Foam)", priceModifier: 2.0 },
-    ],
-  },
-  size: {
-    name: "规格 / 份量 (Size)",
-    type: "radio",
-    required: true,
-    choices: [
-      { id: "opt_sz_m", name: "标准 Regular", priceModifier: 0, isDefault: true },
-      { id: "opt_sz_l", name: "大份 Large", priceModifier: 2.0 },
-    ],
-  },
-};
-
 export function ProductForm({
   product,
   businessId,
   categories,
+  optionTemplates = [],
+  onManageCustomOptions,
   onDone,
   onCancel,
 }: {
   product?: Product | null;
   businessId: string;
   categories: Category[];
+  optionTemplates?: ProductOptionGroup[];
+  onManageCustomOptions?: () => void;
   onDone: () => void;
   onCancel?: () => void;
 }) {
@@ -108,103 +61,20 @@ export function ProductForm({
     return () => URL.revokeObjectURL(objectUrl);
   }, [file]);
 
-  const addPreset = (key: keyof typeof OPTION_PRESETS) => {
+  const toggleTemplate = (tpl: ProductOptionGroup) => {
     sounds.playTap();
-    const tpl = OPTION_PRESETS[key];
-    setOptionGroups((prev) => [
-      ...prev,
-      {
-        id: `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        name: tpl.name,
-        type: tpl.type,
-        required: tpl.required,
-        choices: tpl.choices.map((c) => ({
-          ...c,
-          id: `${c.id}_${Date.now().toString(36).slice(-3)}`,
-        })),
-      },
-    ]);
-  };
-
-  const addCustomGroup = () => {
-    sounds.playTap();
-    setOptionGroups((prev) => [
-      ...prev,
-      {
-        id: `grp_${Date.now()}`,
-        name: "Custom Option",
-        type: "radio",
-        required: false,
-        choices: [
-          { id: `ch_${Date.now()}_1`, name: "Option 1", priceModifier: 0 },
-        ],
-      },
-    ]);
-  };
-
-  const updateGroup = (
-    groupId: string,
-    patch: Partial<ProductOptionGroup>,
-  ) => {
-    setOptionGroups((prev) =>
-      prev.map((g) => (g.id === groupId ? { ...g, ...patch } : g)),
-    );
-  };
-
-  const removeGroup = (groupId: string) => {
-    sounds.playTap();
-    setOptionGroups((prev) => prev.filter((g) => g.id !== groupId));
-  };
-
-  const addChoice = (groupId: string) => {
-    sounds.playTap();
-    setOptionGroups((prev) =>
-      prev.map((g) =>
-        g.id === groupId
-          ? {
-              ...g,
-              choices: [
-                ...g.choices,
-                {
-                  id: `ch_${Date.now()}_${g.choices.length + 1}`,
-                  name: "",
-                  priceModifier: 0,
-                },
-              ],
-            }
-          : g,
-      ),
-    );
-  };
-
-  const updateChoice = (
-    groupId: string,
-    choiceId: string,
-    patch: Partial<ProductOptionChoice>,
-  ) => {
-    setOptionGroups((prev) =>
-      prev.map((g) =>
-        g.id === groupId
-          ? {
-              ...g,
-              choices: g.choices.map((c) =>
-                c.id === choiceId ? { ...c, ...patch } : c,
-              ),
-            }
-          : g,
-      ),
-    );
-  };
-
-  const removeChoice = (groupId: string, choiceId: string) => {
-    sounds.playTap();
-    setOptionGroups((prev) =>
-      prev.map((g) =>
-        g.id === groupId
-          ? { ...g, choices: g.choices.filter((c) => c.id !== choiceId) }
-          : g,
-      ),
-    );
+    setOptionGroups((prev) => {
+      const exists = prev.some(
+        (g) => g.id === tpl.id || g.name.toLowerCase() === tpl.name.toLowerCase(),
+      );
+      if (exists) {
+        return prev.filter(
+          (g) =>
+            g.id !== tpl.id && g.name.toLowerCase() !== tpl.name.toLowerCase(),
+        );
+      }
+      return [...prev, tpl];
+    });
   };
 
   async function uploadImage(productId: string): Promise<string | null> {
@@ -228,20 +98,6 @@ export function ProductForm({
     setLoading(true);
     setError(null);
     try {
-      const cleanedGroups = optionGroups
-        .filter((g) => g.name.trim() && g.choices.some((c) => c.name.trim()))
-        .map((g) => ({
-          ...g,
-          name: g.name.trim(),
-          choices: g.choices
-            .filter((c) => c.name.trim())
-            .map((c) => ({
-              ...c,
-              name: c.name.trim(),
-              priceModifier: Number(c.priceModifier) || 0,
-            })),
-        }));
-
       const values = {
         business_id: businessId,
         name: form.name.trim(),
@@ -250,7 +106,7 @@ export function ProductForm({
         unit: form.unit.trim() || "pcs",
         category_id: form.category_id || null,
         is_available: form.is_available,
-        option_groups: cleanedGroups,
+        option_groups: optionGroups,
       };
       if (product) {
         const { error } = await supabase
@@ -391,133 +247,57 @@ export function ProductForm({
         />
       </div>
 
-      {/* POS-Style Product Option Groups (甜度 / 冰量 / 加料 / Size) */}
-      <div className="card-soft space-y-3 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
+      {/* 1-Click Custom Option Selector */}
+      <div className="card-soft space-y-2.5 p-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ink">
             <SlidersHorizontal size={14} weight="bold" className="text-primary" />
-            Option Groups (甜度/冰量/加料)
+            Custom Options
           </span>
-          <button
-            type="button"
-            onClick={addCustomGroup}
-            className="btn-outline min-h-[30px] px-2.5 py-1 text-[11px]"
-          >
-            <Plus size={12} weight="bold" />
-            Custom Group
-          </button>
-        </div>
-
-        <div className="flex flex-wrap gap-1.5">
-          {(
-            [
-              ["sugar", "+ 甜度 Sugar"],
-              ["ice", "+ 冰量 Ice"],
-              ["toppings", "+ 加料 Toppings"],
-              ["size", "+ 规格 Size"],
-            ] as const
-          ).map(([key, label]) => (
+          {onManageCustomOptions && (
             <button
-              key={key}
               type="button"
-              onClick={() => addPreset(key)}
-              className="rounded-full border border-primary/25 bg-violet-tint px-2.5 py-1 text-[11px] font-bold text-primary hover:border-primary cursor-pointer"
+              onClick={onManageCustomOptions}
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline cursor-pointer"
             >
-              {label}
+              Manage Options
+              <ArrowRight size={11} weight="bold" />
             </button>
-          ))}
+          )}
         </div>
 
-        {optionGroups.map((g) => (
-          <div
-            key={g.id}
-            className="rounded-xl border border-line dark:border-[#283046] bg-surface dark:bg-[#131622] p-3 space-y-2.5"
-          >
-            <div className="flex items-center gap-2">
-              <input
-                className="input flex-1 py-1.5 text-xs font-bold"
-                value={g.name}
-                onChange={(e) => updateGroup(g.id, { name: e.target.value })}
-                placeholder="Group name (e.g. Sugar Level)"
-              />
-              <select
-                className="input w-28 py-1.5 text-xs"
-                value={g.type}
-                onChange={(e) =>
-                  updateGroup(g.id, {
-                    type: e.target.value as "radio" | "checkbox",
-                  })
-                }
-              >
-                <option value="radio">Single</option>
-                <option value="checkbox">Multi</option>
-              </select>
-              <label className="flex items-center gap-1 text-[11px] font-semibold text-muted cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="accent-primary"
-                  checked={g.required}
-                  onChange={(e) =>
-                    updateGroup(g.id, { required: e.target.checked })
-                  }
-                />
-                Req
-              </label>
-              <button
-                type="button"
-                onClick={() => removeGroup(g.id)}
-                className="text-muted hover:text-red-500 cursor-pointer"
-              >
-                <Trash size={14} weight="bold" />
-              </button>
-            </div>
-
-            <div className="space-y-1.5">
-              {g.choices.map((c) => (
-                <div key={c.id} className="flex items-center gap-2">
-                  <input
-                    className="input flex-1 py-1.5 text-xs"
-                    value={c.name}
-                    onChange={(e) =>
-                      updateChoice(g.id, c.id, { name: e.target.value })
-                    }
-                    placeholder="Choice name"
-                  />
-                  <div className="flex items-center gap-1">
-                    <span className="font-tabular text-[11px] text-muted">
-                      +RM
-                    </span>
-                    <input
-                      type="number"
-                      step="0.5"
-                      className="input font-tabular w-20 py-1.5 text-xs"
-                      value={c.priceModifier}
-                      onChange={(e) =>
-                        updateChoice(g.id, c.id, {
-                          priceModifier: parseFloat(e.target.value) || 0,
-                        })
-                      }
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => removeChoice(g.id, c.id)}
-                    className="text-muted hover:text-red-500 cursor-pointer"
-                  >
-                    <X size={13} weight="bold" />
-                  </button>
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={() => addChoice(g.id)}
-                className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
-              >
-                + Add choice
-              </button>
-            </div>
+        {optionTemplates.length === 0 ? (
+          <p className="text-xs text-muted">
+            No custom options saved yet. Add reusable options (Sugar, Ice,
+            Toppings) in the <strong className="text-ink">Custom Options</strong>{" "}
+            tab, then tap to attach them here.
+          </p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {optionTemplates.map((tpl) => {
+              const active = optionGroups.some(
+                (g) =>
+                  g.id === tpl.id ||
+                  g.name.toLowerCase() === tpl.name.toLowerCase(),
+              );
+              return (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => toggleTemplate(tpl)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                    active
+                      ? "border-[1.5px] border-line-dark dark:border-violet-400 bg-primary text-white shadow-[1.5px_1.5px_0px_#1a1a1a] dark:shadow-none"
+                      : "border border-line dark:border-[#283046] bg-surface dark:bg-[#161A26] text-muted hover:text-ink"
+                  }`}
+                >
+                  {active && <Check size={12} weight="bold" />}
+                  <span>{tpl.name}</span>
+                </button>
+              );
+            })}
           </div>
-        ))}
+        )}
       </div>
 
       <label className="flex items-center gap-2.5 text-sm font-semibold text-ink cursor-pointer">

@@ -33,6 +33,7 @@ create table public.businesses (
   cover_url text,
   published boolean not null default false,
   points_rate numeric not null default 1.0, -- points earned per RM1 spent
+  option_templates jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now()
 );
 

@@ -191,6 +191,11 @@ export function DashboardShell({
             businessId={business.id}
             initialProducts={initialData.products}
             initialCategories={initialData.categories}
+            initialOptionTemplates={
+              Array.isArray(business.option_templates)
+                ? business.option_templates
+                : []
+            }
           />
         );
       case "/dashboard/customers":

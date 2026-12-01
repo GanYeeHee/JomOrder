@@ -16,6 +16,7 @@ export type Business = {
   cover_url: string | null;
   published: boolean;
   points_rate: number;
+  option_templates?: ProductOptionGroup[] | null;
 };
 
 export type Category = {

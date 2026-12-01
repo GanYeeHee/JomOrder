@@ -12,30 +12,38 @@ import {
   X,
   Check,
   FileXls,
+  SlidersHorizontal,
 } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
-import type { Product, Category } from "@/lib/types";
+import type { Product, Category, ProductOptionGroup } from "@/lib/types";
 import { ProductForm, ProductCard } from "./product-form";
 import { MenuTemplateModal } from "./menu-template-modal";
 import { ExcelBulkImportModal } from "./excel-import-modal";
+import { CustomOptionsTab } from "./custom-options-tab";
 import { PageHeader } from "@/components/page-header";
 import { sounds } from "@/utils/audio";
 
-type SubTab = "products" | "categories";
+type SubTab = "products" | "categories" | "options";
 type StockFilter = "all" | "available" | "soldout";
 
 export function ProductsManager({
   businessId,
   initialProducts,
   initialCategories,
+  initialOptionTemplates = [],
 }: {
   businessId: string;
   initialProducts: Product[];
   initialCategories: Category[];
+  initialOptionTemplates?: ProductOptionGroup[];
 }) {
   const [products, setProducts] = useState(initialProducts);
   const [categories, setCategories] = useState(initialCategories);
+  const [optionTemplates, setOptionTemplates] = useState<ProductOptionGroup[]>(
+    initialOptionTemplates,
+  );
   const [subTab, setSubTab] = useState<SubTab>("products");
+  const [customOptionModalOpen, setCustomOptionModalOpen] = useState(false);
 
   // Filters
   const [search, setSearch] = useState("");
@@ -225,7 +233,7 @@ export function ProductsManager({
                 <Plus size={14} weight="bold" />
                 Add product
               </button>
-            ) : (
+            ) : subTab === "categories" ? (
               <button
                 type="button"
                 className="btn-primary min-h-[40px] px-4 py-2 text-xs"
@@ -234,17 +242,34 @@ export function ProductsManager({
                 <Plus size={14} weight="bold" />
                 Add category
               </button>
+            ) : (
+              <button
+                type="button"
+                className="btn-primary min-h-[40px] px-4 py-2 text-xs"
+                onClick={() => {
+                  sounds.playTap();
+                  setCustomOptionModalOpen(true);
+                }}
+              >
+                <Plus size={14} weight="bold" />
+                Add custom option
+              </button>
             )}
           </div>
         }
       />
 
-      {/* Sub-tabs (TAPAU POS style: Products / Categories) */}
-      <div className="flex items-center gap-2">
+      {/* Sub-tabs (TAPAU POS style: Products / Categories / Custom Options) */}
+      <div className="flex flex-wrap items-center gap-2">
         {(
           [
             ["products", `Products (${products.length})`, Basket],
             ["categories", `Categories (${categories.length})`, Tag],
+            [
+              "options",
+              `Custom Options (${optionTemplates.length})`,
+              SlidersHorizontal,
+            ],
           ] as const
         ).map(([key, label, Icon]) => {
           const active = subTab === key;
@@ -394,7 +419,7 @@ export function ProductsManager({
             ))}
           </div>
         </>
-      ) : (
+      ) : subTab === "categories" ? (
         /* Categories Sub-tab */
         <div className="neo-card overflow-hidden p-0">
           <div className="flex items-center justify-between border-b border-dashed border-line dark:border-[#242A3D] px-6 py-3.5">
@@ -455,6 +480,15 @@ export function ProductsManager({
             })}
           </div>
         </div>
+      ) : (
+        <CustomOptionsTab
+          businessId={businessId}
+          templates={optionTemplates}
+          onChange={setOptionTemplates}
+          modalOpen={customOptionModalOpen}
+          onCloseModal={() => setCustomOptionModalOpen(false)}
+          onOpenNewModal={() => setCustomOptionModalOpen(true)}
+        />
       )}
 
       {/* Product Modal */}
@@ -481,6 +515,11 @@ export function ProductsManager({
               businessId={businessId}
               product={productModal.product}
               categories={categories}
+              optionTemplates={optionTemplates}
+              onManageCustomOptions={() => {
+                setProductModal({ open: false, product: null });
+                setSubTab("options");
+              }}
               onDone={() => {
                 setProductModal({ open: false, product: null });
                 refresh();
