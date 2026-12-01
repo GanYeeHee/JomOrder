@@ -110,6 +110,48 @@ export function DashboardShell({
     if (initialData?.orders) setOrders(initialData.orders);
   }, [initialData]);
 
+  // Real-time orders sync (Supabase Realtime + focus refresh)
+  useEffect(() => {
+    if (!business?.id) return;
+    const supabase = createClient();
+
+    const fetchLatestOrders = async () => {
+      const { data } = await supabase
+        .from("orders")
+        .select("*, order_items(*)")
+        .eq("business_id", business.id)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (data) setOrders(data);
+    };
+
+    const channel = supabase
+      .channel(`orders-live-${business.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "orders",
+          filter: `business_id=eq.${business.id}`,
+        },
+        () => {
+          fetchLatestOrders();
+        },
+      )
+      .subscribe();
+
+    const onFocus = () => {
+      fetchLatestOrders();
+    };
+    window.addEventListener("focus", onFocus);
+
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      supabase.removeChannel(channel);
+    };
+  }, [business?.id]);
+
   useEffect(() => {
     setClientRoute(pathname);
   }, [pathname]);

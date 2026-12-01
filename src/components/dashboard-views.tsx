@@ -37,6 +37,13 @@ export type MemberRow = {
   points_balance: number;
 };
 
+const getLocalDateStr = (d = new Date()) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+};
+
 export function OverviewView({
   business,
   orders,
@@ -48,7 +55,7 @@ export function OverviewView({
   productCount: number;
   onNavigate: (href: string) => void;
 }) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalDateStr();
   const todayStr = new Date().toLocaleDateString("en-MY", {
     weekday: "long",
     day: "numeric",
@@ -426,7 +433,7 @@ export function CustomersView({
 }
 
 export function ProductionView({ orders }: { orders: OrderWithItems[] }) {
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => getLocalDateStr());
 
   const { dayOrders, rows, totalPieces, totalRevenue } = useMemo(() => {
     const filtered = orders.filter(

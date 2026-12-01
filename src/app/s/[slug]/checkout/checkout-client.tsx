@@ -42,6 +42,7 @@ export function CheckoutClient({
     name: prefills.fullName,
     phone: prefills.whatsapp,
     orderType: "pickup" as "pickup" | "delivery",
+    address: "",
     pickupDate: "",
     pickupTime: "",
     notes: "",
@@ -59,12 +60,14 @@ export function CheckoutClient({
         name?: string;
         phone?: string;
         orderType?: "pickup" | "delivery";
+        address?: string;
       };
       setForm((prev) => ({
         ...prev,
         name: prev.name || saved.name || "",
         phone: prev.phone || saved.phone || "",
         orderType: saved.orderType || prev.orderType,
+        address: prev.address || saved.address || "",
       }));
     } catch {
       // ignore
@@ -101,11 +104,17 @@ export function CheckoutClient({
           name: form.name,
           phone: form.phone,
           orderType: form.orderType,
+          address: form.address,
         }),
       );
     } catch {
       // ignore
     }
+
+    const combinedNotes =
+      form.orderType === "delivery"
+        ? `Address: ${form.address.trim()}${form.notes.trim() ? ` | Notes: ${form.notes.trim()}` : ""}`
+        : form.notes.trim() || null;
 
     const res = await fetch(`/api/orders`, {
       method: "POST",
@@ -123,7 +132,7 @@ export function CheckoutClient({
         orderType: form.orderType,
         pickupDate: form.pickupDate || null,
         pickupTime: form.pickupTime || null,
-        notes: form.notes || null,
+        notes: combinedNotes,
         redeemPoints: useRedeem && canRedeem ? redeemablePoints : 0,
       }),
     });
@@ -337,6 +346,18 @@ export function CheckoutClient({
               <option value="delivery">Delivery</option>
             </select>
           </div>
+          {form.orderType === "delivery" && (
+            <div>
+              <label className="label">Delivery address *</label>
+              <textarea
+                required
+                className="input min-h-20"
+                value={form.address}
+                onChange={set("address")}
+                placeholder="No. 12, Jalan Harmoni 3, Taman Harmoni, 43000 Kajang, Selangor"
+              />
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="label">Date</label>
