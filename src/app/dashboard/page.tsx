@@ -3,6 +3,13 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatRM } from "@/lib/utils";
 import { PageHeader, StatCard } from "@/components/page-header";
+import {
+  Receipt,
+  Money,
+  ClockClockwise,
+  BellRinging,
+  SquaresFour,
+} from "@phosphor-icons/react/dist/ssr";
 
 export const instant = false;
 
@@ -65,6 +72,7 @@ export default async function DashboardHome() {
         chip="Analytics"
         title="Store Overview"
         subtitle={`${todayStr} · ${business.name}`}
+        icon={<SquaresFour weight="bold" />}
         actions={
           !business.published ? (
             <Link
@@ -82,16 +90,34 @@ export default async function DashboardHome() {
       />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Today's orders" value={todayOrders?.length ?? 0} icon="🧾" tone="violet" />
         <StatCard
-          label="Paid revenue"
+          label="Today's Orders"
+          value={todayOrders?.length ?? 0}
+          icon={<Receipt size={18} weight="bold" />}
+          tone="violet"
+          hint="Pickup scheduled today"
+        />
+        <StatCard
+          label="Paid Revenue"
           value={formatRM(todayRevenue)}
-          icon="💰"
+          icon={<Money size={18} weight="bold" />}
           tone="green"
           hint="Marked as paid today"
         />
-        <StatCard label="Pending confirmation" value={pendingOrders} icon="⏳" tone="amber" />
-        <StatCard label="Unpaid payments" value={unpaid} icon="🔔" tone="red" />
+        <StatCard
+          label="Pending Confirmation"
+          value={pendingOrders}
+          icon={<ClockClockwise size={18} weight="bold" />}
+          tone="amber"
+          hint="Awaiting your confirmation"
+        />
+        <StatCard
+          label="Unpaid Payments"
+          value={unpaid}
+          icon={<BellRinging size={18} weight="bold" />}
+          tone="red"
+          hint="Requires follow-up"
+        />
       </div>
 
       {productCount === 0 && (
@@ -107,13 +133,18 @@ export default async function DashboardHome() {
       )}
 
       <div className="neo-card p-0">
-        <div className="flex items-center justify-between border-b-2 border-dashed border-ink px-6 py-4">
-          <h2 className="font-serif-display text-xl font-bold">Recent orders</h2>
+        <div className="flex items-center justify-between px-6 py-4">
+          <div>
+            <h2 className="font-serif-display text-xl font-bold">Recent orders</h2>
+            <p className="mt-0.5 text-xs text-muted">
+              Latest incoming orders across all dates
+            </p>
+          </div>
           <Link href="/dashboard/orders" className="text-sm font-bold text-primary hover:underline">
             View all ↗
           </Link>
         </div>
-        <div className="divide-y divide-line">
+        <div className="border-t border-line">
           {recentOrders?.length === 0 && (
             <p className="p-8 text-center text-sm text-muted">
               No orders yet. Share your store link to get your first order! 🎉
@@ -123,13 +154,18 @@ export default async function DashboardHome() {
             <Link
               key={o.id}
               href={`/dashboard/orders/${o.id}`}
-              className="flex items-center justify-between px-6 py-4 hover:bg-violet-tint/50"
+              className="flex items-center justify-between px-6 py-4 transition-colors hover:bg-violet-tint/50"
             >
-              <div>
-                <p className="font-tabular text-sm font-bold">{o.order_number}</p>
-                <p className="text-xs text-muted">
-                  {o.customer_name} · <span className="font-tabular">{o.pickup_date ?? "—"}</span>
-                </p>
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-tint text-primary">
+                  <Receipt size={16} weight="bold" />
+                </span>
+                <div>
+                  <p className="text-sm font-bold">{o.order_number}</p>
+                  <p className="text-xs text-muted">
+                    {o.customer_name} · {o.pickup_date ?? "—"}
+                  </p>
+                </div>
               </div>
               <div className="text-right">
                 <p className="font-tabular text-sm font-bold">{formatRM(o.total_amount)}</p>

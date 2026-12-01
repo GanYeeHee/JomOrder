@@ -9,7 +9,7 @@ export function NavLink({
   label,
 }: {
   href: string;
-  icon: string;
+  icon: React.ReactNode;
   label: string;
 }) {
   const pathname = usePathname();
@@ -19,13 +19,13 @@ export function NavLink({
   return (
     <Link
       href={href}
-      className={`flex shrink-0 items-center gap-2 rounded-[14px] px-3 py-2.5 text-sm font-semibold text-ink transition-all ${
+      className={`flex shrink-0 items-center gap-2.5 rounded-[14px] px-3.5 py-2.5 text-sm font-semibold transition-all ${
         active
-          ? "border-2 border-ink bg-violet-tint shadow-[2.5px_2.5px_0px_#18181b]"
-          : "border-2 border-transparent hover:border-ink hover:bg-violet-tint"
+          ? "border-2 border-ink bg-violet-tint shadow-[2.5px_2.5px_0px_#18181b] text-primary"
+          : "border-2 border-transparent text-ink/70 hover:border-ink hover:bg-violet-tint hover:text-ink"
       }`}
     >
-      <span>{icon}</span> {label}
+      <span className="text-base leading-none">{icon}</span> {label}
     </Link>
   );
 }
