@@ -18,6 +18,9 @@ import { sounds } from "@/utils/audio";
 function SignupForm() {
   const router = useRouter();
   const params = useSearchParams();
+  const nextParam = params.get("next");
+  const isStoreRedirect = Boolean(nextParam?.startsWith("/s/"));
+
   const [role, setRole] = useState<"merchant" | "customer">(
     params.get("role") === "merchant" ? "merchant" : "customer",
   );
@@ -50,7 +53,9 @@ function SignupForm() {
           full_name: form.fullName,
           whatsapp_phone: form.whatsapp,
         },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: nextParam
+          ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextParam)}`
+          : `${window.location.origin}/auth/callback`,
       },
     });
     if (error) {
@@ -61,13 +66,20 @@ function SignupForm() {
     }
     sounds.playCheckoutSuccess();
     if (data.session) {
-      router.push(role === "merchant" ? "/dashboard/onboarding" : "/account");
-      router.refresh();
+      if (role === "merchant") {
+        router.replace("/dashboard/onboarding");
+      } else {
+        router.replace(nextParam || "/account");
+      }
     } else {
       setError(null);
       setLoading(false);
       alert("Check your email to confirm your account, then log in.");
-      router.push("/login");
+      router.push(
+        nextParam
+          ? `/login?role=${role}&next=${encodeURIComponent(nextParam)}`
+          : `/login?role=${role}`,
+      );
     }
   }
 
@@ -82,12 +94,12 @@ function SignupForm() {
           Register
         </span>
         <Link
-          href="/"
+          href={nextParam || "/"}
           onClick={() => sounds.playTap()}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-muted hover:text-primary transition-colors"
         >
           <ArrowLeft size={14} weight="bold" />
-          Home
+          {isStoreRedirect ? "Back to Store" : "Home"}
         </Link>
       </div>
 
@@ -213,7 +225,14 @@ function SignupForm() {
 
       <p className="mt-6 text-center text-sm text-muted">
         Already have an account?{" "}
-        <Link href="/login" className="font-bold text-primary hover:underline">
+        <Link
+          href={
+            nextParam
+              ? `/login?role=${role}&next=${encodeURIComponent(nextParam)}`
+              : `/login?role=${role}`
+          }
+          className="font-bold text-primary hover:underline"
+        >
           Sign in
         </Link>
       </p>
