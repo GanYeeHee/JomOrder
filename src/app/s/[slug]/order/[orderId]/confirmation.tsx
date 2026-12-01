@@ -36,9 +36,13 @@ export function OrderConfirmation({
     })),
     total: order.total_amount,
     customerName: order.customer_name,
+    customerPhone: order.customer_phone,
     orderType: order.order_type,
     pickupDate: order.pickup_date,
     pickupTime: order.pickup_time,
+    notes: order.notes,
+    pointsRedeemed: order.points_redeemed,
+    discountAmount: order.discount_amount,
   });
 
   const waLink = buildWhatsAppLink(business.whatsapp_phone, summary);
@@ -189,19 +193,25 @@ export function OrderConfirmation({
           </div>
         )}
 
-        <div>
+        {/* Prominent Final Step: Send Order to Seller on WhatsApp */}
+        <div className="neo-card border-2 border-emerald-600 dark:border-emerald-500/60 bg-emerald-50/70 dark:bg-emerald-950/30 p-5 text-center space-y-3">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+            Final Step · Confirm With Seller
+          </span>
           <a
             href={waLink}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => sounds.playTap()}
-            className="btn-whatsapp w-full py-3.5 text-sm"
+            className="btn-whatsapp w-full py-4 text-base shadow-[3px_3px_0px_#18181b]"
           >
-            <WhatsappLogo size={18} weight="fill" />
-            Send order to seller via WhatsApp
+            <WhatsappLogo size={20} weight="fill" />
+            Send Order to Seller via WhatsApp
           </a>
-          <p className="mt-2.5 text-center text-xs text-muted">
-            Tap to open WhatsApp with your order summary pre-filled.
+          <p className="text-xs font-medium text-muted">
+            Tap above to send your formatted order slip (and attach your
+            payment receipt if you just paid).
           </p>
         </div>
 
