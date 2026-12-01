@@ -28,7 +28,19 @@ const STATUSES = [
   "cancelled",
 ];
 
-export function OrderDetail({ order }: { order: OrderWithItems }) {
+export function OrderDetail({
+  order,
+  onBack,
+  onUpdated,
+}: {
+  order: OrderWithItems;
+  onBack?: () => void;
+  onUpdated?: (
+    orderId: string,
+    field: "status" | "payment_status",
+    value: string,
+  ) => void;
+}) {
   const router = useRouter();
   const supabase = createClient();
   const [status, setStatus] = useState(order.status);
@@ -42,6 +54,7 @@ export function OrderDetail({ order }: { order: OrderWithItems }) {
     await supabase.from("orders").update(updateObj).eq("id", order.id);
     if (field === "status") setStatus(value as typeof status);
     else setPayment(value as typeof payment);
+    onUpdated?.(order.id, field, value);
     setSaving(false);
     sounds.playCheckoutSuccess();
     router.refresh();
@@ -55,10 +68,24 @@ export function OrderDetail({ order }: { order: OrderWithItems }) {
         subtitle={`${order.customer_name} · ${order.order_type}`}
         icon={<Receipt size={18} weight="bold" />}
         actions={
-          <Link href="/dashboard/orders" className="btn-outline text-xs">
-            <ArrowLeft size={15} weight="bold" />
-            All orders
-          </Link>
+          onBack ? (
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playTap();
+                onBack();
+              }}
+              className="btn-outline text-xs"
+            >
+              <ArrowLeft size={15} weight="bold" />
+              All orders
+            </button>
+          ) : (
+            <Link href="/dashboard/orders" className="btn-outline text-xs">
+              <ArrowLeft size={15} weight="bold" />
+              All orders
+            </Link>
+          )
         }
       />
 

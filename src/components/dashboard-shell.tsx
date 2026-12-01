@@ -32,6 +32,7 @@ import {
   type MemberRow,
 } from "./dashboard-views";
 import { OrdersList } from "@/app/dashboard/orders/list";
+import { OrderDetail } from "@/app/dashboard/orders/[orderId]/detail";
 import { ProductsManager } from "@/app/dashboard/products/manager";
 import { AIParserClient } from "@/app/dashboard/ai-parser/client";
 import { SettingsForm } from "@/app/dashboard/settings/form";
@@ -101,6 +102,13 @@ export function DashboardShell({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [clientRoute, setClientRoute] = useState<string>(pathname);
+  const [orders, setOrders] = useState<OrderWithItems[]>(
+    initialData?.orders ?? [],
+  );
+
+  useEffect(() => {
+    if (initialData?.orders) setOrders(initialData.orders);
+  }, [initialData]);
 
   useEffect(() => {
     setClientRoute(pathname);
@@ -136,10 +144,18 @@ export function DashboardShell({
     });
   };
 
+  const isClientTabRoute = (route: string) =>
+    TAB_ROUTES.has(route) || route.startsWith("/dashboard/orders/");
+
   const navigateTab = (href: string) => {
     sounds.playTap();
     setMobileMenuOpen(false);
-    if (business && initialData && TAB_ROUTES.has(clientRoute) && TAB_ROUTES.has(href)) {
+    if (
+      business &&
+      initialData &&
+      isClientTabRoute(clientRoute) &&
+      isClientTabRoute(href)
+    ) {
       setClientRoute(href);
       if (window.location.pathname !== href) {
         window.history.pushState(null, "", href);
@@ -169,7 +185,26 @@ export function DashboardShell({
     .toUpperCase();
 
   const renderClientTab = () => {
-    if (!business || !initialData || !TAB_ROUTES.has(clientRoute)) {
+    if (!business || !initialData || !isClientTabRoute(clientRoute)) {
+      return children;
+    }
+
+    if (clientRoute.startsWith("/dashboard/orders/")) {
+      const orderId = clientRoute.replace("/dashboard/orders/", "");
+      const found = orders.find((o) => o.id === orderId);
+      if (found) {
+        return (
+          <OrderDetail
+            order={{ ...found, order_items: found.order_items ?? [] }}
+            onBack={() => navigateTab("/dashboard/orders")}
+            onUpdated={(id, field, value) => {
+              setOrders((prev) =>
+                prev.map((o) => (o.id === id ? { ...o, [field]: value } : o)),
+              );
+            }}
+          />
+        );
+      }
       return children;
     }
 
@@ -178,13 +213,20 @@ export function DashboardShell({
         return (
           <OverviewView
             business={business}
-            orders={initialData.orders}
+            orders={orders}
             productCount={initialData.products.length}
             onNavigate={navigateTab}
           />
         );
       case "/dashboard/orders":
-        return <OrdersList orders={initialData.orders} />;
+        return (
+          <OrdersList
+            orders={orders}
+            onSelectOrder={(orderId) =>
+              navigateTab(`/dashboard/orders/${orderId}`)
+            }
+          />
+        );
       case "/dashboard/products":
         return (
           <ProductsManager
@@ -206,7 +248,7 @@ export function DashboardShell({
           />
         );
       case "/dashboard/production":
-        return <ProductionView orders={initialData.orders} />;
+        return <ProductionView orders={orders} />;
       case "/dashboard/ai-parser":
         return <AIParserClient products={initialData.products} />;
       case "/dashboard/settings":

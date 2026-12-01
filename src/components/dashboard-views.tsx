@@ -206,11 +206,14 @@ export function OverviewView({
               </p>
             )}
             {recentOrders.map((o) => (
-              <Link
+              <button
                 key={o.id}
-                href={`/dashboard/orders/${o.id}`}
-                onClick={() => sounds.playTap()}
-                className="flex items-center justify-between px-5 py-3.5 transition-colors hover:bg-violet-tint/40 dark:hover:bg-[#1C2030]"
+                type="button"
+                onClick={() => {
+                  sounds.playTap();
+                  onNavigate(`/dashboard/orders/${o.id}`);
+                }}
+                className="flex w-full items-center justify-between px-5 py-3.5 text-left transition-colors hover:bg-violet-tint/40 dark:hover:bg-[#1C2030] cursor-pointer"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-tint text-primary">
@@ -247,7 +250,7 @@ export function OverviewView({
                     {o.payment_status}
                   </p>
                 </div>
-              </Link>
+              </button>
             ))}
           </div>
         </div>

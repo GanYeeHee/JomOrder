@@ -33,7 +33,13 @@ const FILTERS = [
   "cancelled",
 ];
 
-export function OrdersList({ orders }: { orders: Order[] }) {
+export function OrdersList({
+  orders,
+  onSelectOrder,
+}: {
+  orders: Order[];
+  onSelectOrder?: (orderId: string) => void;
+}) {
   const [filter, setFilter] = useState<string>("all");
   const visible =
     filter === "all" ? orders : orders.filter((o) => o.status === filter);
@@ -99,49 +105,96 @@ export function OrdersList({ orders }: { orders: Order[] }) {
               No orders in this status.
             </p>
           )}
-          {visible.map((o) => (
-            <Link
-              key={o.id}
-              href={`/dashboard/orders/${o.id}`}
-              onClick={() => sounds.playTap()}
-              className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-violet-tint/50 dark:hover:bg-[#1C2030] sm:px-6"
-            >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-tabular text-sm font-extrabold text-ink">
-                    {o.order_number}
+          {visible.map((o) =>
+            onSelectOrder ? (
+              <button
+                key={o.id}
+                type="button"
+                onClick={() => {
+                  sounds.playTap();
+                  onSelectOrder(o.id);
+                }}
+                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-violet-tint/50 dark:hover:bg-[#1C2030] sm:px-6 cursor-pointer"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-tabular text-sm font-extrabold text-ink">
+                      {o.order_number}
+                    </p>
+                    <span
+                      className={`badge border text-[10px] uppercase tracking-wider ${STATUS_COLORS[o.status] ?? ""}`}
+                    >
+                      {o.status}
+                    </span>
+                    {o.payment_status === "unpaid" ? (
+                      <span className="badge border border-red-300 bg-red-100 text-[10px] uppercase tracking-wider text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300">
+                        unpaid
+                      </span>
+                    ) : (
+                      <span className="badge border border-emerald-300 bg-emerald-100 text-[10px] uppercase tracking-wider text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                        paid
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 truncate text-xs text-muted">
+                    {o.customer_name} ·{" "}
+                    <span className="font-tabular">{o.customer_phone}</span> ·{" "}
+                    <span className="font-tabular">
+                      {o.pickup_date ?? "no date"} {o.pickup_time ?? ""}
+                    </span>
                   </p>
-                  <span
-                    className={`badge border text-[10px] uppercase tracking-wider ${STATUS_COLORS[o.status] ?? ""}`}
-                  >
-                    {o.status}
-                  </span>
-                  {o.payment_status === "unpaid" ? (
-                    <span className="badge border border-red-300 bg-red-100 text-[10px] uppercase tracking-wider text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300">
-                      unpaid
-                    </span>
-                  ) : (
-                    <span className="badge border border-emerald-300 bg-emerald-100 text-[10px] uppercase tracking-wider text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-                      paid
-                    </span>
-                  )}
                 </div>
-                <p className="mt-1 truncate text-xs text-muted">
-                  {o.customer_name} ·{" "}
-                  <span className="font-tabular">{o.customer_phone}</span> ·{" "}
-                  <span className="font-tabular">
-                    {o.pickup_date ?? "no date"} {o.pickup_time ?? ""}
-                  </span>
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-3">
-                <p className="font-tabular text-sm font-extrabold text-ink">
-                  {formatRM(o.total_amount)}
-                </p>
-                <ArrowRight size={15} weight="bold" className="text-muted" />
-              </div>
-            </Link>
-          ))}
+                <div className="flex shrink-0 items-center gap-3">
+                  <p className="font-tabular text-sm font-extrabold text-ink">
+                    {formatRM(o.total_amount)}
+                  </p>
+                  <ArrowRight size={15} weight="bold" className="text-muted" />
+                </div>
+              </button>
+            ) : (
+              <Link
+                key={o.id}
+                href={`/dashboard/orders/${o.id}`}
+                onClick={() => sounds.playTap()}
+                className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-violet-tint/50 dark:hover:bg-[#1C2030] sm:px-6"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-tabular text-sm font-extrabold text-ink">
+                      {o.order_number}
+                    </p>
+                    <span
+                      className={`badge border text-[10px] uppercase tracking-wider ${STATUS_COLORS[o.status] ?? ""}`}
+                    >
+                      {o.status}
+                    </span>
+                    {o.payment_status === "unpaid" ? (
+                      <span className="badge border border-red-300 bg-red-100 text-[10px] uppercase tracking-wider text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300">
+                        unpaid
+                      </span>
+                    ) : (
+                      <span className="badge border border-emerald-300 bg-emerald-100 text-[10px] uppercase tracking-wider text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                        paid
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 truncate text-xs text-muted">
+                    {o.customer_name} ·{" "}
+                    <span className="font-tabular">{o.customer_phone}</span> ·{" "}
+                    <span className="font-tabular">
+                      {o.pickup_date ?? "no date"} {o.pickup_time ?? ""}
+                    </span>
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-3">
+                  <p className="font-tabular text-sm font-extrabold text-ink">
+                    {formatRM(o.total_amount)}
+                  </p>
+                  <ArrowRight size={15} weight="bold" className="text-muted" />
+                </div>
+              </Link>
+            ),
+          )}
         </div>
       </div>
     </div>
