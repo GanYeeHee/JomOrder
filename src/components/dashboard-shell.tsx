@@ -289,8 +289,8 @@ export function DashboardShell({
         {/* Collapsible Desktop Sidebar */}
         <aside
           className={`hidden md:flex flex-col border-r border-line dark:border-[#202538] bg-surface dark:bg-[#0E1118] transition-all duration-150 shrink-0 ${
-            collapsed ? "w-[76px] px-3" : "w-64 px-4"
-          } py-5`}
+            collapsed ? "w-[72px] px-2.5" : "w-56 px-3.5"
+          } py-4`}
         >
           <div className="flex items-center justify-between px-1.5 pb-3">
             {!collapsed && (
@@ -400,7 +400,7 @@ export function DashboardShell({
         </aside>
 
         {/* Main Workspace Content (0ms instant switch for all 7 tabs!) */}
-        <main className="flex-1 min-w-0 px-4 py-6 pb-24 md:px-10 md:py-8 md:pb-12">
+        <main className="flex-1 min-w-0 px-4 py-5 pb-24 md:px-8 md:py-6 md:pb-10">
           {renderClientTab()}
         </main>
       </div>

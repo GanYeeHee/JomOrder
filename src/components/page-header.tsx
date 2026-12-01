@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 
-/** Page header card: architectural chip + Fraunces serif title + subtitle + right-side actions */
+/** Editorial PageHeader: sits cleanly on the warm dot-grid paper canvas (no heavy outer box) */
 export function PageHeader({
   chip,
   title,
@@ -15,31 +15,33 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="neo-card flex flex-wrap items-center justify-between gap-5 p-6 sm:p-8">
+    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line dark:border-[#202538] pb-5">
       <div className="min-w-0">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           {icon && (
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-line-dark dark:border-[#283046] bg-violet-tint text-primary shadow-[2px_2px_0px_#1a1a1a] dark:shadow-none">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-line-dark/20 dark:border-[#283046] bg-violet-tint text-primary">
               {icon}
             </span>
           )}
           <span className="badge-editorial">{chip}</span>
         </div>
-        <h1 className="font-serif-display mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        <h1 className="font-serif-display mt-2 text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
           {title}
         </h1>
         {subtitle && (
-          <p className="mt-1.5 text-sm font-medium text-muted">{subtitle}</p>
+          <p className="mt-1 text-xs font-medium text-muted sm:text-sm">
+            {subtitle}
+          </p>
         )}
       </div>
       {actions && (
-        <div className="flex flex-wrap items-center gap-3">{actions}</div>
+        <div className="flex flex-wrap items-center gap-2.5">{actions}</div>
       )}
     </div>
   );
 }
 
-/** Stat card matching TAPAU POS OwnerDashboard KPI cards with GanSpace breathing room */
+/** Sleek KPI StatCard: hairline card-soft tier so primary tables/lists stand out */
 export function StatCard({
   label,
   value,
@@ -66,23 +68,23 @@ export function StatCard({
   };
 
   return (
-    <div className="neo-card flex min-h-[156px] flex-col justify-between p-6">
+    <div className="card-soft flex min-h-[116px] flex-col justify-between p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
           {label}
         </p>
         <span
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border ${toneStyles[tone]}`}
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${toneStyles[tone]}`}
         >
           {icon}
         </span>
       </div>
-      <div className="mt-3">
-        <p className="font-tabular text-3xl font-extrabold leading-none tracking-tight text-ink sm:text-4xl">
+      <div className="mt-2">
+        <p className="font-tabular text-2xl font-extrabold leading-none tracking-tight text-ink sm:text-[26px]">
           {value}
         </p>
         {hint && (
-          <p className="mt-2.5 text-xs font-medium text-muted">{hint}</p>
+          <p className="mt-1.5 text-[11px] font-medium text-muted">{hint}</p>
         )}
       </div>
     </div>

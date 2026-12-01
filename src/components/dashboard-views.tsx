@@ -176,11 +176,11 @@ export function OverviewView({
       )}
 
       {/* Executive 12-Col Grid: Recent Orders + Quick Actions */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 lg:grid-cols-12">
         <div className="neo-card overflow-hidden p-0 lg:col-span-8">
-          <div className="flex items-center justify-between border-b-2 border-dashed border-line dark:border-[#242A3D] px-6 py-5">
+          <div className="flex items-center justify-between border-b border-dashed border-line dark:border-[#242A3D] px-5 py-4">
             <div>
-              <h2 className="font-serif-display text-2xl font-bold text-ink">
+              <h2 className="font-serif-display text-lg font-bold text-ink">
                 Recent orders
               </h2>
               <p className="mt-0.5 text-xs text-muted">
@@ -193,15 +193,15 @@ export function OverviewView({
                 sounds.playTap();
                 onNavigate("/dashboard/orders");
               }}
-              className="btn-outline px-4 py-2 text-xs min-h-[36px]"
+              className="inline-flex items-center gap-1 rounded-full border border-line dark:border-[#283046] bg-surface-soft dark:bg-[#1C2030] px-3.5 py-1.5 text-xs font-bold text-ink hover:border-primary hover:text-primary transition-colors cursor-pointer"
             >
               View all
-              <ArrowUpRight size={14} weight="bold" />
+              <ArrowUpRight size={13} weight="bold" />
             </button>
           </div>
           <div className="divide-y divide-line dark:divide-[#1E2333]">
             {recentOrders.length === 0 && (
-              <p className="p-12 text-center text-sm text-muted">
+              <p className="p-10 text-center text-sm text-muted">
                 No orders yet. Share your store link to get your first order.
               </p>
             )}
@@ -210,17 +210,22 @@ export function OverviewView({
                 key={o.id}
                 href={`/dashboard/orders/${o.id}`}
                 onClick={() => sounds.playTap()}
-                className="flex items-center justify-between px-6 py-4 transition-colors hover:bg-violet-tint/50 dark:hover:bg-[#1C2030]"
+                className="flex items-center justify-between px-5 py-3.5 transition-colors hover:bg-violet-tint/40 dark:hover:bg-[#1C2030]"
               >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-tint text-primary">
-                    <Receipt size={17} weight="bold" />
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-tint text-primary">
+                    <Receipt size={16} weight="bold" />
                   </span>
                   <div className="min-w-0">
-                    <p className="font-tabular text-sm font-extrabold text-ink">
-                      {o.order_number}
-                    </p>
-                    <p className="truncate text-xs text-muted">
+                    <div className="flex items-center gap-2">
+                      <p className="font-tabular text-sm font-bold text-ink">
+                        {o.order_number}
+                      </p>
+                      <span className="badge-soft capitalize text-[10px]">
+                        {o.status}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-muted">
                       {o.customer_name} ·{" "}
                       <span className="font-tabular">
                         {o.pickup_date ?? "—"}
@@ -229,11 +234,17 @@ export function OverviewView({
                   </div>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="font-tabular text-base font-extrabold text-ink">
+                  <p className="font-tabular text-sm font-extrabold text-ink">
                     {formatRM(o.total_amount)}
                   </p>
-                  <p className="text-[11px] font-semibold capitalize text-muted">
-                    {o.status} · {o.payment_status}
+                  <p
+                    className={`text-[11px] font-bold capitalize ${
+                      o.payment_status === "paid"
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-amber-600 dark:text-amber-400"
+                    }`}
+                  >
+                    {o.payment_status}
                   </p>
                 </div>
               </Link>
@@ -242,53 +253,53 @@ export function OverviewView({
         </div>
 
         {/* Right Executive Panel: Quick Actions & Store Pulse */}
-        <div className="space-y-5 lg:col-span-4">
-          <div className="card-warm p-6">
+        <div className="space-y-4 lg:col-span-4">
+          <div className="card-warm p-5">
             <span className="badge-soft">Quick Actions</span>
-            <h3 className="font-serif-display mt-3 text-xl font-bold text-ink">
+            <h3 className="font-serif-display mt-2.5 text-lg font-bold text-ink">
               Daily Workflow
             </h3>
-            <p className="mt-1 text-xs text-muted">
+            <p className="mt-0.5 text-xs text-muted">
               Jump straight to kitchen prep, menu updates, or AI order entry.
             </p>
-            <div className="mt-5 space-y-2.5">
+            <div className="mt-4 space-y-2">
               <button
                 type="button"
                 onClick={() => onNavigate("/dashboard/production")}
-                className="card-soft flex w-full items-center justify-between px-4 py-3 text-left text-sm font-bold text-ink hover:border-primary transition-colors cursor-pointer"
+                className="card-soft flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-bold text-ink hover:border-primary transition-colors cursor-pointer"
               >
-                <span className="flex items-center gap-2.5">
-                  <CookingPot size={17} weight="bold" className="text-primary" />
+                <span className="flex items-center gap-2">
+                  <CookingPot size={16} weight="bold" className="text-primary" />
                   Production Planner
                 </span>
-                <ArrowUpRight size={15} weight="bold" className="text-muted" />
+                <ArrowUpRight size={14} weight="bold" className="text-muted" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate("/dashboard/ai-parser")}
-                className="card-soft flex w-full items-center justify-between px-4 py-3 text-left text-sm font-bold text-ink hover:border-primary transition-colors cursor-pointer"
+                className="card-soft flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-bold text-ink hover:border-primary transition-colors cursor-pointer"
               >
-                <span className="flex items-center gap-2.5">
-                  <Sparkle size={17} weight="bold" className="text-primary" />
+                <span className="flex items-center gap-2">
+                  <Sparkle size={16} weight="bold" className="text-primary" />
                   AI WhatsApp Parser
                 </span>
-                <ArrowUpRight size={15} weight="bold" className="text-muted" />
+                <ArrowUpRight size={14} weight="bold" className="text-muted" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate("/dashboard/products")}
-                className="card-soft flex w-full items-center justify-between px-4 py-3 text-left text-sm font-bold text-ink hover:border-primary transition-colors cursor-pointer"
+                className="card-soft flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-bold text-ink hover:border-primary transition-colors cursor-pointer"
               >
-                <span className="flex items-center gap-2.5">
-                  <Basket size={17} weight="bold" className="text-primary" />
+                <span className="flex items-center gap-2">
+                  <Basket size={16} weight="bold" className="text-primary" />
                   Manage Menu ({productCount})
                 </span>
-                <ArrowUpRight size={15} weight="bold" className="text-muted" />
+                <ArrowUpRight size={14} weight="bold" className="text-muted" />
               </button>
             </div>
           </div>
 
-          <div className="card-soft p-6">
+          <div className="card-soft p-5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
               Store Status
             </p>
@@ -306,7 +317,7 @@ export function OverviewView({
                 {business.published ? "Active" : "Hidden"}
               </span>
             </div>
-            <p className="font-tabular mt-2 truncate text-xs text-muted">
+            <p className="font-tabular mt-1.5 truncate text-xs text-muted">
               /s/{business.slug}
             </p>
           </div>
