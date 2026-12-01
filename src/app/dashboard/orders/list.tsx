@@ -27,7 +27,6 @@ const FILTERS = [
   "all",
   "pending",
   "confirmed",
-  "preparing",
   "ready",
   "completed",
   "cancelled",
