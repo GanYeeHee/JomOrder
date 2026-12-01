@@ -109,7 +109,7 @@ function SignupForm() {
               sounds.playTap();
               setRole(r);
             }}
-            className={`touch-target-min flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold transition-all cursor-pointer ${
+            className={`touch-target-min flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer ${
               role === r
                 ? "nav-active"
                 : "border border-line dark:border-[#283046] bg-surface-soft dark:bg-[#161A26] text-muted hover:text-ink"

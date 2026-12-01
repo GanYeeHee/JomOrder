@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { formatRM } from "@/lib/utils";
 import { PageHeader, StatCard } from "@/components/page-header";
@@ -18,6 +19,7 @@ import {
 export const instant = false;
 
 export default async function DashboardHome() {
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },

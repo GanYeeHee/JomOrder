@@ -29,7 +29,7 @@ export function ThemeToggleButton({ className = "" }: { className?: string }) {
       onClick={toggle}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       title={dark ? "Light mode" : "Dark mode"}
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line-dark/20 dark:border-[#283046] bg-surface-soft dark:bg-[#161A26] text-ink hover:border-primary transition-all cursor-pointer active:scale-95 ${className}`}
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line-dark/20 dark:border-[#283046] bg-surface-soft dark:bg-[#161A26] text-ink hover:border-primary transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer active:scale-95 ${className}`}
     >
       {dark ? (
         <Sun size={16} weight="bold" className="text-amber-400" />
@@ -60,7 +60,7 @@ export function SoundToggleButton({ className = "" }: { className?: string }) {
       onClick={toggle}
       aria-label={enabled ? "Mute UI sounds" : "Enable UI sounds"}
       title={enabled ? "Sound on" : "Sound muted"}
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line-dark/20 dark:border-[#283046] bg-surface-soft dark:bg-[#161A26] text-ink hover:border-primary transition-all cursor-pointer active:scale-95 ${className}`}
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line-dark/20 dark:border-[#283046] bg-surface-soft dark:bg-[#161A26] text-ink hover:border-primary transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer active:scale-95 ${className}`}
     >
       {enabled ? (
         <SpeakerHigh size={16} weight="bold" className="text-primary" />

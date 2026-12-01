@@ -19,7 +19,7 @@ export function NavLink({
   return (
     <Link
       href={href}
-      className={`flex shrink-0 items-center gap-2.5 rounded-[14px] px-3.5 py-2.5 text-sm font-semibold transition-all ${
+      className={`flex shrink-0 items-center gap-2.5 rounded-[14px] px-3.5 py-2.5 text-sm font-semibold transition-[transform,box-shadow,background-color,border-color,color] ${
         active
           ? "border-2 border-ink bg-violet-tint shadow-[2.5px_2.5px_0px_#18181b] text-primary"
           : "border-2 border-transparent text-ink/70 hover:border-ink hover:bg-violet-tint hover:text-ink"

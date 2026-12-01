@@ -6,7 +6,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  // Only guard auth-scoped routes. Public pages (/, /s/*, /login, /signup)
+  // skip the middleware entirely so no Supabase auth round-trip happens there.
+  matcher: ["/dashboard/:path*", "/account/:path*"],
 };

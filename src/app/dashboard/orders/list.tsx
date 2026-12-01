@@ -62,7 +62,7 @@ export function OrdersList({ orders }: { orders: Order[] }) {
                 sounds.playTap();
                 setFilter(f);
               }}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold capitalize transition-all cursor-pointer ${
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold capitalize transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer ${
                 active
                   ? "border-[1.5px] border-line-dark dark:border-violet-400 bg-primary text-white shadow-[2px_2px_0px_#18181b] dark:shadow-none"
                   : "border border-line dark:border-[#283046] bg-surface dark:bg-[#131622] text-muted hover:border-ink dark:hover:border-violet-400 hover:text-ink"

@@ -199,11 +199,11 @@ html.dark .neo-card-interactive:active {
 
 /* ---------- Buttons ---------- */
 .btn {
-  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none;
+  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-[transform,box-shadow,background-color,border-color,color] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none;
 }
 
 .btn-primary {
-  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed text-white cursor-pointer select-none;
+  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-[transform,box-shadow,background-color,border-color,color] disabled:opacity-50 disabled:cursor-not-allowed text-white cursor-pointer select-none;
   background: #7c3aed;
   box-shadow: 0 4px 14px rgba(124, 58, 237, 0.28);
 }
@@ -219,7 +219,7 @@ html.dark .neo-card-interactive:active {
 }
 
 .btn-outline {
-  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed text-ink cursor-pointer select-none;
+  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-[transform,box-shadow,background-color,border-color,color] disabled:opacity-50 disabled:cursor-not-allowed text-ink cursor-pointer select-none;
   background: var(--surface);
   border: 1.5px solid var(--border-dark);
   box-shadow: 2.5px 2.5px 0px var(--border-dark);
@@ -245,7 +245,7 @@ html.dark .btn-outline:hover:not(:disabled) {
 }
 
 .btn-whatsapp {
-  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed text-white cursor-pointer select-none;
+  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-[transform,box-shadow,background-color,border-color,color] disabled:opacity-50 disabled:cursor-not-allowed text-white cursor-pointer select-none;
   background: #22c55e;
   border: 1.5px solid var(--border-dark);
   box-shadow: 2.5px 2.5px 0px var(--border-dark);
@@ -278,7 +278,7 @@ html.dark .card {
 }
 
 .input {
-  @apply w-full rounded-xl px-4 py-3 text-sm outline-none transition-all text-ink;
+  @apply w-full rounded-xl px-4 py-3 text-sm outline-none transition-[transform,box-shadow,background-color,border-color,color] text-ink;
   background: var(--surface-soft);
   border: 1.5px solid var(--border-subtle);
 }

@@ -166,7 +166,7 @@ export function DashboardShell({
               href={`/s/${business.slug}`}
               target="_blank"
               onClick={() => sounds.playTap()}
-              className="hidden items-center gap-1.5 rounded-xl border border-line-dark/20 dark:border-[#283046] bg-violet-tint px-3 py-1.5 text-xs font-bold text-primary hover:border-primary transition-all sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-xl border border-line-dark/20 dark:border-[#283046] bg-violet-tint px-3 py-1.5 text-xs font-bold text-primary hover:border-primary transition-[transform,box-shadow,background-color,border-color,color] sm:inline-flex"
             >
               <Storefront size={14} weight="bold" />
               <span>Storefront</span>
@@ -179,7 +179,7 @@ export function DashboardShell({
             type="button"
             onClick={handleSignOut}
             title="Log out"
-            className="hidden h-9 items-center gap-1.5 rounded-xl border border-line-dark/20 dark:border-[#283046] bg-surface-soft dark:bg-[#161A26] px-3 text-xs font-bold text-muted hover:border-red-400 hover:text-red-500 transition-all md:inline-flex cursor-pointer"
+            className="hidden h-9 items-center gap-1.5 rounded-xl border border-line-dark/20 dark:border-[#283046] bg-surface-soft dark:bg-[#161A26] px-3 text-xs font-bold text-muted hover:border-red-400 hover:text-red-500 transition-[transform,box-shadow,background-color,border-color,color] md:inline-flex cursor-pointer"
           >
             <SignOut size={15} weight="bold" />
             <span className="hidden lg:inline">Log out</span>
@@ -190,7 +190,7 @@ export function DashboardShell({
       <div className="flex flex-1 min-h-0">
         {/* Collapsible Desktop Sidebar (TAPAU POS style) */}
         <aside
-          className={`hidden md:flex flex-col border-r border-line dark:border-[#202538] bg-surface dark:bg-[#0E1118] transition-all duration-200 shrink-0 ${
+          className={`hidden md:flex flex-col border-r border-line dark:border-[#202538] bg-surface dark:bg-[#0E1118] transition-[transform,box-shadow,background-color,border-color,color] duration-200 shrink-0 ${
             collapsed ? "w-[72px] px-2.5" : "w-60 px-3.5"
           } py-4`}
         >
@@ -224,7 +224,7 @@ export function DashboardShell({
                   href={item.href}
                   onClick={() => sounds.playTap()}
                   title={collapsed ? item.label : undefined}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all ${
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-[transform,box-shadow,background-color,border-color,color] ${
                     collapsed ? "justify-center px-0" : ""
                   } ${
                     active
@@ -257,7 +257,7 @@ export function DashboardShell({
                   href={item.href}
                   onClick={() => sounds.playTap()}
                   title={collapsed ? item.label : undefined}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all ${
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-[transform,box-shadow,background-color,border-color,color] ${
                     collapsed ? "justify-center px-0" : ""
                   } ${
                     active
@@ -313,7 +313,7 @@ export function DashboardShell({
               key={tab.href}
               href={tab.href}
               onClick={() => sounds.playTap()}
-              className={`relative flex flex-1 flex-col items-center justify-center h-full py-1 transition-all ${
+              className={`relative flex flex-1 flex-col items-center justify-center h-full py-1 transition-[transform,box-shadow,background-color,border-color,color] ${
                 active ? "text-primary font-extrabold" : "text-muted font-medium"
               }`}
             >

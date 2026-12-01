@@ -2,6 +2,7 @@ export const instant = false;
 
 import { redirect } from "next/navigation";
 import { CookingPot, Package, Receipt } from "@phosphor-icons/react/dist/ssr";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { formatRM } from "@/lib/utils";
 import { PageHeader, StatCard } from "@/components/page-header";
@@ -9,6 +10,7 @@ import { PageHeader, StatCard } from "@/components/page-header";
 export default async function ProductionPage({
   searchParams,
 }: PageProps<"/dashboard/production">) {
+  await connection();
   const { date: dateParam } = await searchParams;
   const supabase = await createClient();
   const {

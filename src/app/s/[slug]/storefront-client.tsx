@@ -98,7 +98,7 @@ export function StorefrontClient({
               sounds.playTap();
               setActiveCat(null);
             }}
-            className={`touch-target-min shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+            className={`touch-target-min shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer ${
               activeCat === null
                 ? "border-[1.5px] border-line-dark dark:border-violet-400 bg-primary text-white shadow-[2px_2px_0px_#18181b] dark:shadow-none"
                 : "border border-line dark:border-[#283046] bg-surface dark:bg-[#131622] text-muted hover:text-ink"
@@ -114,7 +114,7 @@ export function StorefrontClient({
                 sounds.playTap();
                 setActiveCat(c.id);
               }}
-              className={`touch-target-min shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+              className={`touch-target-min shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-[transform,box-shadow,background-color,border-color,color] cursor-pointer ${
                 activeCat === c.id
                   ? "border-[1.5px] border-line-dark dark:border-violet-400 bg-primary text-white shadow-[2px_2px_0px_#18181b] dark:shadow-none"
                   : "border border-line dark:border-[#283046] bg-surface dark:bg-[#131622] text-muted hover:text-ink"
