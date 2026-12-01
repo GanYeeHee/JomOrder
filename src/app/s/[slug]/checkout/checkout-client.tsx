@@ -1,19 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ShoppingCart, ArrowLeft, ArrowRight } from "@phosphor-icons/react";
+import {
+  ShoppingCart,
+  ArrowLeft,
+  ArrowRight,
+  Gift,
+  CheckCircle,
+} from "@phosphor-icons/react";
 import type { Business, CartItem } from "@/lib/types";
 import { formatRM } from "@/lib/utils";
 import { PageHeader } from "@/components/page-header";
 import { sounds } from "@/utils/audio";
 
+const CUSTOMER_STORAGE_KEY = "jomorder_customer_info";
+
 export function CheckoutClient({
   business,
   prefills,
+  isLoggedIn = false,
+  pointsBalance = 0,
 }: {
   business: Business;
   prefills: { fullName: string; whatsapp: string };
+  isLoggedIn?: boolean;
+  pointsBalance?: number;
 }) {
   const router = useRouter();
   const cartKey = `jomorder_cart_${business.slug}`;
@@ -33,16 +46,67 @@ export function CheckoutClient({
     pickupTime: "",
     notes: "",
   });
+  const [useRedeem, setUseRedeem] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+  // Auto-remember customer info for returning guests
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(CUSTOMER_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as {
+        name?: string;
+        phone?: string;
+        orderType?: "pickup" | "delivery";
+      };
+      setForm((prev) => ({
+        ...prev,
+        name: prev.name || saved.name || "",
+        phone: prev.phone || saved.phone || "",
+        orderType: saved.orderType || prev.orderType,
+      }));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+  const redeemRate = Number(business.redeem_points_per_rm ?? 20);
+  const minRedeem = Number(business.min_redeem_points ?? 20);
+  const maxPointsForSubtotal =
+    redeemRate > 0 ? Math.floor(subtotal * redeemRate) : 0;
+  const redeemablePoints = Math.min(pointsBalance, maxPointsForSubtotal);
+  const canRedeem =
+    isLoggedIn &&
+    redeemRate > 0 &&
+    redeemablePoints >= minRedeem &&
+    redeemablePoints > 0;
+  const discount =
+    useRedeem && canRedeem
+      ? Number((redeemablePoints / redeemRate).toFixed(2))
+      : 0;
+  const total = Math.max(0, Number((subtotal - discount).toFixed(2)));
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     sounds.playTap();
     setLoading(true);
     setError(null);
+
+    try {
+      localStorage.setItem(
+        CUSTOMER_STORAGE_KEY,
+        JSON.stringify({
+          name: form.name,
+          phone: form.phone,
+          orderType: form.orderType,
+        }),
+      );
+    } catch {
+      // ignore
+    }
+
     const res = await fetch(`/api/orders`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -60,6 +124,7 @@ export function CheckoutClient({
         pickupDate: form.pickupDate || null,
         pickupTime: form.pickupTime || null,
         notes: form.notes || null,
+        redeemPoints: useRedeem && canRedeem ? redeemablePoints : 0,
       }),
     });
     const data = await res.json();
@@ -141,7 +206,9 @@ export function CheckoutClient({
                 <div className="min-w-0 pr-3">
                   <span className="font-medium text-ink">
                     {i.name}{" "}
-                    <span className="font-tabular text-muted">× {i.quantity}</span>
+                    <span className="font-tabular text-muted">
+                      × {i.quantity}
+                    </span>
                   </span>
                   {i.selectedOptions && i.selectedOptions.length > 0 && (
                     <p className="text-[11px] text-primary">
@@ -155,6 +222,14 @@ export function CheckoutClient({
               </div>
             ))}
           </div>
+
+          {discount > 0 && (
+            <div className="flex items-center justify-between border-t border-line dark:border-[#1E2333] px-6 py-2.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <span>Points Redeemed ({redeemablePoints} pts)</span>
+              <span className="font-tabular">-{formatRM(discount)}</span>
+            </div>
+          )}
+
           <div className="flex items-center justify-between border-t-2 border-dashed border-line dark:border-[#242A3D] bg-surface-soft/50 dark:bg-[#161A26] px-6 py-4">
             <span className="text-xs font-bold uppercase tracking-wider text-muted">
               Total
@@ -164,6 +239,67 @@ export function CheckoutClient({
             </span>
           </div>
         </div>
+
+        {/* Loyalty Points / 1-Tap Redeem */}
+        {redeemRate > 0 &&
+          (isLoggedIn ? (
+            <div className="card-warm flex items-center justify-between gap-3 p-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-tint text-primary">
+                  <Gift size={18} weight="bold" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-ink">
+                    Member Points:{" "}
+                    <span className="font-tabular text-primary">
+                      {pointsBalance} pts
+                    </span>
+                  </p>
+                  <p className="text-[11px] text-muted">
+                    {canRedeem
+                      ? `Redeem ${redeemablePoints} pts for ${formatRM(redeemablePoints / redeemRate)} off`
+                      : `Min ${minRedeem} pts required to redeem (${redeemRate} pts = RM1)`}
+                  </p>
+                </div>
+              </div>
+              {canRedeem && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playTap();
+                    setUseRedeem((v) => !v);
+                  }}
+                  className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
+                    useRedeem
+                      ? "bg-emerald-600 text-white"
+                      : "btn-outline min-h-[36px]"
+                  }`}
+                >
+                  {useRedeem ? (
+                    <span className="inline-flex items-center gap-1">
+                      <CheckCircle size={14} weight="bold" />
+                      Applied
+                    </span>
+                  ) : (
+                    "Redeem"
+                  )}
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="card-soft flex items-center justify-between gap-3 p-4">
+              <p className="text-xs text-muted">
+                <strong className="text-ink">Member Perk:</strong> Sign in to
+                earn &amp; redeem loyalty points on this order.
+              </p>
+              <Link
+                href={`/login?next=/s/${business.slug}/checkout`}
+                className="btn-outline min-h-[34px] shrink-0 px-3 py-1 text-xs"
+              >
+                Sign in
+              </Link>
+            </div>
+          ))}
 
         <form onSubmit={handleSubmit} className="neo-card space-y-4 p-6">
           <div>
@@ -187,7 +323,7 @@ export function CheckoutClient({
               placeholder="012-345 6789"
             />
             <p className="mt-1 text-xs text-muted">
-              So the seller can reach you about your order.
+              Saved on this device so you don&apos;t have to re-type next time.
             </p>
           </div>
           <div>
@@ -247,7 +383,7 @@ export function CheckoutClient({
             disabled={loading}
             className="btn-primary w-full py-3.5 text-sm"
           >
-            {loading ? "Placing order..." : "Place order"}
+            {loading ? "Placing order..." : `Place order · ${formatRM(total)}`}
             {!loading && <ArrowRight size={16} weight="bold" />}
           </button>
         </form>

@@ -15,6 +15,7 @@ import {
   X,
   Check,
   SlidersHorizontal,
+  Gift,
 } from "@phosphor-icons/react";
 import type {
   Business,
@@ -35,10 +36,12 @@ export function StorefrontClient({
   business,
   products,
   categories,
+  memberPoints = null,
 }: {
   business: Business;
   products: Product[];
   categories: Category[];
+  memberPoints?: number | null;
 }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -221,6 +224,24 @@ export function StorefrontClient({
           </Link>
 
           <div className="flex items-center gap-2">
+            {memberPoints !== null ? (
+              <Link
+                href="/account"
+                className="font-tabular inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-violet-tint px-3 py-1.5 text-xs font-bold text-primary hover:border-primary transition-colors"
+              >
+                <Gift size={14} weight="bold" />
+                {memberPoints} pts
+              </Link>
+            ) : (
+              <Link
+                href={`/login?next=/s/${business.slug}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-line dark:border-[#283046] bg-surface-soft dark:bg-[#161A26] px-3 py-1.5 text-xs font-bold text-ink hover:border-primary transition-colors"
+              >
+                <Gift size={14} weight="bold" className="text-primary" />
+                <span className="hidden sm:inline">Member Sign In</span>
+                <span className="sm:hidden">Sign In</span>
+              </Link>
+            )}
             <SoundToggleButton />
             <ThemeToggleButton />
             {count > 0 && (

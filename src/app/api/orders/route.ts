@@ -13,6 +13,7 @@ type Body = {
   pickupDate: string | null;
   pickupTime: string | null;
   notes: string | null;
+  redeemPoints?: number;
 };
 
 export async function POST(request: NextRequest) {
@@ -27,7 +28,7 @@ export async function POST(request: NextRequest) {
   // Look up the published business
   const { data: business } = await admin
     .from("businesses")
-    .select("id, name, published")
+    .select("id, name, published, redeem_points_per_rm, min_redeem_points")
     .eq("slug", body.slug)
     .eq("published", true)
     .maybeSingle();
@@ -82,13 +83,45 @@ export async function POST(request: NextRequest) {
       line_total: Number((unitPrice * qty).toFixed(2)),
     };
   });
-  const total = Number(orderItems.reduce((s, i) => s + i.line_total, 0).toFixed(2));
+  const subtotal = Number(orderItems.reduce((s, i) => s + i.line_total, 0).toFixed(2));
 
   // Identify the ordering user (if logged in)
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // Validate & compute loyalty redemption server-side
+  let pointsRedeemed = 0;
+  let discountAmount = 0;
+  const requestedRedeem = Math.max(0, Math.floor(Number(body.redeemPoints || 0)));
+  const redeemRate = Number(business.redeem_points_per_rm ?? 20);
+  const minRedeem = Number(business.min_redeem_points ?? 20);
+
+  if (user && requestedRedeem > 0 && redeemRate > 0 && requestedRedeem >= minRedeem) {
+    const { data: member } = await admin
+      .from("customer_members")
+      .select("id, points_balance")
+      .eq("business_id", business.id)
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    const available = member?.points_balance ?? 0;
+    const maxForSubtotal = Math.floor(subtotal * redeemRate);
+    const actualPts = Math.min(requestedRedeem, available, maxForSubtotal);
+
+    if (actualPts >= minRedeem && actualPts > 0 && member) {
+      pointsRedeemed = actualPts;
+      discountAmount = Number((actualPts / redeemRate).toFixed(2));
+
+      await admin
+        .from("customer_members")
+        .update({ points_balance: available - actualPts })
+        .eq("id", member.id);
+    }
+  }
+
+  const total = Math.max(0, Number((subtotal - discountAmount).toFixed(2)));
 
   // Upsert customer record for the business
   let customerId: string | null = null;
@@ -141,19 +174,31 @@ export async function POST(request: NextRequest) {
       pickup_time: body.pickupTime,
       notes: body.notes,
       total_amount: total,
+      points_redeemed: pointsRedeemed,
+      discount_amount: discountAmount,
       status: "pending",
       payment_status: "unpaid",
     })
     .select("id, order_number")
     .single();
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error || !order) {
+    return NextResponse.json({ error: error?.message ?? "Failed to create order" }, { status: 500 });
   }
 
   await admin.from("order_items").insert(
     orderItems.map((i) => ({ ...i, order_id: order.id })),
   );
+
+  if (user && pointsRedeemed > 0) {
+    await admin.from("point_transactions").insert({
+      business_id: business.id,
+      user_id: user.id,
+      order_id: order.id,
+      points: -pointsRedeemed,
+      note: `Redeemed on order ${order.order_number}`,
+    });
+  }
 
   return NextResponse.json({ orderId: order.id, orderNumber: order.order_number });
 }

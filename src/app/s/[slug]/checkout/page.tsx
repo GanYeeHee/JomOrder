@@ -1,6 +1,6 @@
 export const instant = false;
 
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { CheckoutClient } from "./checkout-client";
 
@@ -18,22 +18,40 @@ export default async function CheckoutPage({
     .maybeSingle();
   if (!business) notFound();
 
-  // Prefill for registered customers
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
   let prefills = { fullName: "", whatsapp: "" };
+  let pointsBalance = 0;
+
   if (user) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("full_name, whatsapp_phone")
-      .eq("id", user.id)
-      .single();
+    const [{ data: profile }, { data: member }] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("full_name, whatsapp_phone")
+        .eq("id", user.id)
+        .single(),
+      supabase
+        .from("customer_members")
+        .select("points_balance")
+        .eq("business_id", business.id)
+        .eq("user_id", user.id)
+        .maybeSingle(),
+    ]);
     prefills = {
       fullName: profile?.full_name ?? "",
       whatsapp: profile?.whatsapp_phone ?? "",
     };
+    pointsBalance = member?.points_balance ?? 0;
   }
 
-  return <CheckoutClient business={business} prefills={prefills} />;
+  return (
+    <CheckoutClient
+      business={business}
+      prefills={prefills}
+      isLoggedIn={Boolean(user)}
+      pointsBalance={pointsBalance}
+    />
+  );
 }

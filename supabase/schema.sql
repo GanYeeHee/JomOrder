@@ -33,6 +33,8 @@ create table public.businesses (
   cover_url text,
   published boolean not null default false,
   points_rate numeric not null default 1.0, -- points earned per RM1 spent
+  redeem_points_per_rm int not null default 20, -- 20 pts = RM 1 off (0 = disabled)
+  min_redeem_points int not null default 20,
   option_templates jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now()
 );
@@ -96,6 +98,8 @@ create table public.orders (
   pickup_time text,
   notes text,
   total_amount numeric not null default 0 check (total_amount >= 0),
+  points_redeemed int not null default 0,
+  discount_amount numeric not null default 0,
   status order_status not null default 'pending',
   payment_status payment_status not null default 'unpaid',
   points_earned int not null default 0,

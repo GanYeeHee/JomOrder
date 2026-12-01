@@ -10,6 +10,7 @@ import {
   Image as ImageIcon,
   Trash,
   Storefront,
+  Gift,
 } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import type { Business } from "@/lib/types";
@@ -24,6 +25,9 @@ export function SettingsForm({ business }: { business: Business }) {
     description: business.description ?? "",
     whatsapp: business.whatsapp_phone,
     published: business.published,
+    points_rate: String(business.points_rate ?? 1),
+    redeem_points_per_rm: String(business.redeem_points_per_rm ?? 20),
+    min_redeem_points: String(business.min_redeem_points ?? 20),
   });
 
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -105,6 +109,15 @@ export function SettingsForm({ business }: { business: Business }) {
           description: form.description.trim() || null,
           whatsapp_phone: form.whatsapp.trim(),
           published: form.published,
+          points_rate: Math.max(0, Number(form.points_rate) || 0),
+          redeem_points_per_rm: Math.max(
+            0,
+            Math.floor(Number(form.redeem_points_per_rm) || 0),
+          ),
+          min_redeem_points: Math.max(
+            0,
+            Math.floor(Number(form.min_redeem_points) || 0),
+          ),
           logo_url: nextLogo,
           cover_url: nextCover,
         })
@@ -351,6 +364,66 @@ export function SettingsForm({ business }: { business: Business }) {
             />
             Store is published (visible to customers)
           </label>
+
+          {/* Loyalty & Redeem Settings */}
+          <div className="card-soft space-y-3 p-4">
+            <div className="flex items-center gap-2">
+              <Gift size={16} weight="bold" className="text-primary" />
+              <span className="text-xs font-bold uppercase tracking-wider text-ink">
+                Loyalty &amp; Redeem Rules
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <label className="label">Earn (pts / RM1)</label>
+                <input
+                  type="number"
+                  min={0}
+                  step="0.5"
+                  className="input font-tabular py-2 text-xs"
+                  value={form.points_rate}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, points_rate: e.target.value }))
+                  }
+                />
+              </div>
+              <div>
+                <label className="label">Redeem (pts = RM1)</label>
+                <input
+                  type="number"
+                  min={0}
+                  className="input font-tabular py-2 text-xs"
+                  value={form.redeem_points_per_rm}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      redeem_points_per_rm: e.target.value,
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className="label">Min pts to redeem</label>
+                <input
+                  type="number"
+                  min={0}
+                  className="input font-tabular py-2 text-xs"
+                  value={form.min_redeem_points}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      min_redeem_points: e.target.value,
+                    }))
+                  }
+                />
+              </div>
+            </div>
+            <p className="text-[11px] text-muted">
+              {Number(form.redeem_points_per_rm) > 0
+                ? `Customers earn ${form.points_rate || 0} pt per RM1 · ${form.redeem_points_per_rm} pts = RM1.00 off (min ${form.min_redeem_points || 0} pts). Set Redeem to 0 to disable.`
+                : "Redemption is disabled. Customers still earn points."}
+            </p>
+          </div>
 
           {error && (
             <p className="text-xs font-semibold text-red-600 dark:text-red-400">

@@ -19,7 +19,13 @@ export default async function StorefrontPage({
 
   if (!business) notFound();
 
-  const [{ data: products }, { data: categories }] = await Promise.all([
+  const [
+    { data: products },
+    { data: categories },
+    {
+      data: { user },
+    },
+  ] = await Promise.all([
     supabase
       .from("products")
       .select("*")
@@ -31,13 +37,26 @@ export default async function StorefrontPage({
       .select("*")
       .eq("business_id", business.id)
       .order("sort_order"),
+    supabase.auth.getUser(),
   ]);
+
+  let memberPoints: number | null = null;
+  if (user) {
+    const { data: member } = await supabase
+      .from("customer_members")
+      .select("points_balance")
+      .eq("business_id", business.id)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    memberPoints = member?.points_balance ?? 0;
+  }
 
   return (
     <StorefrontClient
       business={business}
       products={products ?? []}
       categories={categories ?? []}
+      memberPoints={memberPoints}
     />
   );
 }

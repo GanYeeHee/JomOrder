@@ -16,6 +16,8 @@ export type Business = {
   cover_url: string | null;
   published: boolean;
   points_rate: number;
+  redeem_points_per_rm?: number;
+  min_redeem_points?: number;
   option_templates?: ProductOptionGroup[] | null;
 };
 
@@ -67,6 +69,8 @@ export type Order = {
   pickup_time: string | null;
   notes: string | null;
   total_amount: number;
+  points_redeemed?: number;
+  discount_amount?: number;
   status: "pending" | "confirmed" | "preparing" | "ready" | "completed" | "cancelled";
   payment_status: "unpaid" | "paid";
   points_earned: number;
