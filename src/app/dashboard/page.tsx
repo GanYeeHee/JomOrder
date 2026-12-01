@@ -1,9 +1,10 @@
-export const instant = false;
-
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatRM } from "@/lib/utils";
+import { PageHeader, StatCard } from "@/components/page-header";
+
+export const instant = false;
 
 export default async function DashboardHome() {
   const supabase = await createClient();
@@ -21,6 +22,12 @@ export default async function DashboardHome() {
   if (!business) redirect("/dashboard/onboarding");
 
   const today = new Date().toISOString().slice(0, 10);
+  const todayStr = new Date().toLocaleDateString("en-MY", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 
   const [{ data: todayOrders }, { data: recentOrders }, { count: productCount }] =
     await Promise.all([
@@ -52,77 +59,87 @@ export default async function DashboardHome() {
     (o) => o.payment_status === "unpaid",
   ).length;
 
-  const stats = [
-    { label: "Today's orders", value: todayOrders?.length ?? 0, icon: "🧾" },
-    { label: "Paid revenue today", value: formatRM(todayRevenue), icon: "💰" },
-    { label: "Pending confirmation", value: pendingOrders, icon: "⏳" },
-    { label: "Unpaid payments", value: unpaid, icon: "🔔" },
-  ];
-
   return (
-    <div className="mx-auto max-w-4xl">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Overview</h1>
-        {!business.published ? (
-          <Link href="/dashboard/settings" className="badge bg-amber-100 text-amber-800 px-4 py-2">
-            ⚠️ Store is not published — go to Settings to publish
-          </Link>
-        ) : (
-          <Link href={`/s/${business.slug}`} target="_blank" className="btn-outline text-xs">
-            🔗 View my store
-          </Link>
-        )}
-      </div>
+    <div className="mx-auto max-w-5xl space-y-5">
+      <PageHeader
+        chip="Analytics"
+        title="Store Overview"
+        subtitle={`${todayStr} · ${business.name}`}
+        actions={
+          !business.published ? (
+            <Link
+              href="/dashboard/settings"
+              className="btn-outline border-red-600 text-red-600"
+            >
+              ⚠️ Publish your store
+            </Link>
+          ) : (
+            <Link href={`/s/${business.slug}`} target="_blank" className="btn-outline">
+              🔗 View my store
+            </Link>
+          )
+        }
+      />
 
-      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className="card">
-            <p className="text-2xl">{s.icon}</p>
-            <p className="mt-2 text-xl font-bold">{s.value}</p>
-            <p className="text-xs text-muted">{s.label}</p>
-          </div>
-        ))}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard label="Today's orders" value={todayOrders?.length ?? 0} icon="🧾" tone="violet" />
+        <StatCard
+          label="Paid revenue"
+          value={formatRM(todayRevenue)}
+          icon="💰"
+          tone="green"
+          hint="Marked as paid today"
+        />
+        <StatCard label="Pending confirmation" value={pendingOrders} icon="⏳" tone="amber" />
+        <StatCard label="Unpaid payments" value={unpaid} icon="🔔" tone="red" />
       </div>
 
       {productCount === 0 && (
-        <div className="card mt-5 border-dashed text-center">
-          <p className="font-medium">Start by adding your products</p>
+        <div className="neo-card border-dashed p-8 text-center">
+          <p className="text-lg font-bold">Start by adding your products</p>
           <p className="mt-1 text-sm text-muted">
             Your menu is what customers will see in your store.
           </p>
-          <Link href="/dashboard/products" className="btn-primary mt-4">
+          <Link href="/dashboard/products" className="btn-primary mt-5">
             Add products
           </Link>
         </div>
       )}
 
-      <h2 className="mt-8 font-semibold">Recent orders</h2>
-      <div className="card mt-3 divide-y divide-line p-0">
-        {recentOrders?.length === 0 && (
-          <p className="p-6 text-center text-sm text-muted">
-            No orders yet. Share your store link to get your first order! 🎉
-          </p>
-        )}
-        {recentOrders?.map((o) => (
-          <Link
-            key={o.id}
-            href={`/dashboard/orders/${o.id}`}
-            className="flex items-center justify-between p-4 hover:bg-violet-tint/50"
-          >
-            <div>
-              <p className="text-sm font-semibold">{o.order_number}</p>
-              <p className="text-xs text-muted">
-                {o.customer_name} · {o.pickup_date ?? "—"}
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-sm font-bold">{formatRM(o.total_amount)}</p>
-              <p className="text-xs text-muted">
-                {o.status} · {o.payment_status}
-              </p>
-            </div>
+      <div className="neo-card p-0">
+        <div className="flex items-center justify-between border-b-2 border-dashed border-ink px-6 py-4">
+          <h2 className="font-serif-display text-xl font-bold">Recent orders</h2>
+          <Link href="/dashboard/orders" className="text-sm font-bold text-primary hover:underline">
+            View all ↗
           </Link>
-        ))}
+        </div>
+        <div className="divide-y divide-line">
+          {recentOrders?.length === 0 && (
+            <p className="p-8 text-center text-sm text-muted">
+              No orders yet. Share your store link to get your first order! 🎉
+            </p>
+          )}
+          {recentOrders?.map((o) => (
+            <Link
+              key={o.id}
+              href={`/dashboard/orders/${o.id}`}
+              className="flex items-center justify-between px-6 py-4 hover:bg-violet-tint/50"
+            >
+              <div>
+                <p className="font-tabular text-sm font-bold">{o.order_number}</p>
+                <p className="text-xs text-muted">
+                  {o.customer_name} · <span className="font-tabular">{o.pickup_date ?? "—"}</span>
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="font-tabular text-sm font-bold">{formatRM(o.total_amount)}</p>
+                <p className="text-xs capitalize text-muted">
+                  {o.status} · {o.payment_status}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   );
