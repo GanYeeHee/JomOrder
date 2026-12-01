@@ -23,7 +23,7 @@ export function PageHeader({
               {icon}
             </span>
           )}
-          <span className="badge-outline px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
+          <span className="badge-editorial">
             {chip}
           </span>
         </div>

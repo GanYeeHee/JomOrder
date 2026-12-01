@@ -3,26 +3,26 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
-   JomOrder Design System — Aligned with TAPAU POS & GanSpace
-   Warm Editorial Minimalist × Neo-Brutalist (Light)
-   Obsidian & Luminous Violet (Dark)
+   JomOrder Design System — Unified GanSpace × TAPAU POS
+   Light: Warm Editorial Paper × 3-Tier Neo-Brutalism (GanSpace)
+   Dark:  Obsidian & Luminous Violet (TAPAU POS)
    ============================================================ */
 
 :root {
-  --background: #f6f4ee;
+  --background: #f5f1eb;
   --surface: #ffffff;
   --surface-soft: #efece4;
-  --primary: #7047eb;
-  --primary-hover: #5f35df;
-  --primary-active: #4f28ce;
-  --accent: #8c6aff;
-  --violet-tint: #ede8f5;
-  --foreground: #18181b;
-  --muted: #6b6864;
-  --border-dark: #18181b;
-  --border-subtle: #e2dfd7;
-  --shadow-offset: 2.5px 2.5px 0px #18181b;
-  --shadow-offset-lg: 4px 4px 0px #18181b;
+  --primary: #7c3aed;
+  --primary-hover: #6d28d9;
+  --primary-active: #5b21b6;
+  --accent: #8b5cf6;
+  --violet-tint: #ede9fe;
+  --foreground: #1a1915;
+  --muted: #6b6962;
+  --border-dark: #1a1a1a;
+  --border-subtle: #e5e1d8;
+  --shadow-offset: 3.5px 3.5px 0px #1a1a1a;
+  --shadow-offset-lg: 4.5px 4.5px 0px #1a1a1a;
 }
 
 html.dark {
@@ -56,8 +56,8 @@ html.dark {
   --color-muted: var(--muted);
   --color-line-dark: var(--border-dark);
   --color-line: var(--border-subtle);
-  --font-sans: var(--font-jakarta), "Noto Sans SC", "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei UI", ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-playfair), "Noto Serif SC", ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), "Noto Sans SC", "PingFang SC", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), "Noto Serif SC", ui-serif, Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -72,15 +72,16 @@ body {
 }
 
 body {
-  background-image: radial-gradient(rgba(24, 24, 27, 0.055) 1px, transparent 1px);
-  background-size: 24px 24px;
+  letter-spacing: -0.012em;
+  background-image: radial-gradient(rgba(26, 25, 21, 0.07) 1px, transparent 1px);
+  background-size: 20px 20px;
   touch-action: manipulation;
   overscroll-behavior-y: none;
 }
 
 html.dark body {
   background-image: radial-gradient(rgba(167, 139, 250, 0.06) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-size: 20px 20px;
 }
 
 /* Custom subtle scrollbars */
@@ -89,14 +90,14 @@ html.dark body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--background);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d4d0c5;
+  background: #d8d5cf;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--primary);
+  background: #1a1a1a;
 }
 html.dark ::-webkit-scrollbar-thumb {
   background: #242a3d;
@@ -105,10 +106,10 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   background: #8c6aff;
 }
 
-/* Display serif for hero/headings */
+/* Editorial display serif (Fraunces) */
 .font-serif-display {
   font-family: var(--font-display);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
 }
 
 /* Tabular figures for prices, counts, timestamps */
@@ -124,28 +125,67 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   min-width: 44px;
 }
 
-/* ---------- Tactile Neo-Brutalist Cards (Light) / Obsidian Cards (Dark) ---------- */
+/* ---------- GanSpace 3-Tier Card Hierarchy + POS Dark Mode ---------- */
+/* Tier 1 (Structural Surface): primary cards */
 .neo-card {
-  border-radius: 20px;
+  border-radius: 16px;
   border: 1.5px solid var(--border-dark);
   box-shadow: var(--shadow-offset);
   background: var(--surface);
+  transition: border-color 140ms ease;
 }
 html.dark .neo-card {
   border: 1px solid #242a3d;
   box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
 }
 
+/* Tier 2 (Hairline Quiet): secondary bars, filter containers, sub-panels */
+.card-soft {
+  border-radius: 14px;
+  border: 1px solid #e7e3dc;
+  box-shadow: 1.5px 1.5px 0px rgba(26, 25, 21, 0.08);
+  background: var(--surface);
+  transition: border-color 140ms ease;
+}
+html.dark .card-soft {
+  border: 1px solid #202538;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  background: #131622;
+}
+
+/* Tier 3 (Accent Left-Border): highlighted callout / warm card */
+.card-warm {
+  border-radius: 16px;
+  border: 1.5px solid var(--border-dark);
+  border-left: 4px solid #7c3aed;
+  box-shadow: var(--shadow-offset);
+  background: var(--surface);
+}
+html.dark .card-warm {
+  border: 1px solid #242a3d;
+  border-left: 4px solid #a78bfa;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
+}
+
+/* Interactive Card + GanSpace Nested Interaction Shield */
 .neo-card-interactive {
-  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease, background-color 120ms ease;
+  cursor: pointer;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 140ms ease,
+    background-color 140ms ease;
 }
 .neo-card-interactive:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 3.5px 3.5px 0px var(--border-dark);
+  box-shadow: 4.5px 4.5px 0px var(--border-dark);
 }
 .neo-card-interactive:active {
-  transform: translate(1.5px, 1.5px);
-  box-shadow: 1px 1px 0px var(--border-dark);
+  transform: translate(1.5px, 1.5px) scale(0.995);
+  box-shadow: 1.5px 1.5px 0px var(--border-dark);
+}
+.neo-card-interactive:has(button:active, a:active, input:focus, input:active, textarea:focus, select:active) {
+  transform: none !important;
+  box-shadow: var(--shadow-offset) !important;
 }
 html.dark .neo-card-interactive:hover {
   border-color: #8c6aff;
@@ -164,25 +204,25 @@ html.dark .neo-card-interactive:active {
 
 .btn-primary {
   @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed text-white cursor-pointer select-none;
-  background: #7047eb;
-  box-shadow: 0 4px 14px rgba(112, 71, 235, 0.28);
+  background: #7c3aed;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.28);
 }
 .btn-primary:hover:not(:disabled) {
-  background: #5f35df;
+  background: #6d28d9;
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(112, 71, 235, 0.36);
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.36);
 }
 .btn-primary:active:not(:disabled) {
-  background: #4f28ce;
+  background: #5b21b6;
   transform: translateY(1px);
-  box-shadow: 0 2px 6px rgba(112, 71, 235, 0.25);
+  box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25);
 }
 
 .btn-outline {
   @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed text-ink cursor-pointer select-none;
   background: var(--surface);
   border: 1.5px solid var(--border-dark);
-  box-shadow: var(--shadow-offset);
+  box-shadow: 2.5px 2.5px 0px var(--border-dark);
 }
 .btn-outline:hover:not(:disabled) {
   transform: translate(-1px, -1px);
@@ -208,7 +248,7 @@ html.dark .btn-outline:hover:not(:disabled) {
   @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed text-white cursor-pointer select-none;
   background: #22c55e;
   border: 1.5px solid var(--border-dark);
-  box-shadow: var(--shadow-offset);
+  box-shadow: 2.5px 2.5px 0px var(--border-dark);
 }
 .btn-whatsapp:hover:not(:disabled) {
   background: #16a34a;
@@ -226,7 +266,7 @@ html.dark .btn-whatsapp {
 
 /* ---------- Inputs / Labels / Badges ---------- */
 .card {
-  border-radius: 20px;
+  border-radius: 16px;
   border: 1.5px solid var(--border-dark);
   box-shadow: var(--shadow-offset);
   background: var(--surface);
@@ -248,7 +288,7 @@ html.dark .card {
 .input:focus {
   border-color: var(--primary);
   background: var(--surface);
-  box-shadow: 0 0 0 3px rgba(112, 71, 235, 0.15);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
 }
 html.dark .input {
   background: #10131d;
@@ -279,6 +319,31 @@ html.dark .badge-outline {
   color: #c4b5fd;
 }
 
+/* GanSpace Architectural Badges */
+.badge-editorial {
+  @apply inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider;
+  background-color: #1a1a1a;
+  color: #ffffff;
+  border: 1px solid #1a1a1a;
+}
+html.dark .badge-editorial {
+  background-color: #251e3e;
+  color: #c4b5fd;
+  border-color: rgba(167, 139, 250, 0.35);
+}
+
+.badge-soft {
+  @apply inline-flex items-center gap-1 rounded-lg px-2.5 py-0.5 text-[11px] font-semibold;
+  background-color: #f5f1eb;
+  color: #6b6962;
+  border: 1px solid #d8d5cf;
+}
+html.dark .badge-soft {
+  background-color: #1c2030;
+  color: #94a3b8;
+  border-color: #283046;
+}
+
 /* Sidebar active state */
 .nav-active {
   background: var(--violet-tint);
@@ -301,7 +366,6 @@ html.dark .text-whatsapp {
   color: #4ade80;
 }
 
-/* Mobile Safe Area Insets */
 .pb-safe {
   padding-bottom: max(0px, env(safe-area-inset-bottom, 0px));
 }

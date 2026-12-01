@@ -61,7 +61,7 @@ export function SettingsForm({ business }: { business: Business }) {
       />
 
       {/* Share link */}
-      <div className="neo-card p-6">
+      <div className="card-soft p-6">
         <p className="label">Your store link</p>
         <div className="mt-1 flex gap-2">
           <input

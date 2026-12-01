@@ -1,221 +1,160 @@
-# 🎨 My Design System — "Warm Editorial Neo-Brutalism"
+# 🎨 My Design System — TAPAU POS × GanSpace Style
 
-> **一套跨项目的统一设计语言。** 适用：SaaS 后台、电商前台、POS、仪表盘、营销页。
-> 参考实现：JomOrder（`jomorder/src/app/globals.css`）、TAPAU POS、GanSpace。
+> **跨项目统一设计规范**（Light: Warm Editorial Neo-Brutalism · Dark: Obsidian & Luminous Violet）
+> 参考实现：`POS`（TAPAU POS）、`ganspace`（GanSpace）、`jomorder`（JomOrder）
 
 ---
 
 ## 1. 设计哲学（一句话说清）
 
-**「暖调极简编辑风 × 轻新粗野主义」**
-温暖舒适的纸感底色承载内容，硬朗的炭黑描边 + 偏移阴影赋予界面"物理按键感"。
-内容是编辑杂志（衬线大标题、大写小标签），交互是实体开关（按下会位移）。
+**「暖纸质感 × 轻新粗野物理按压（日间） / 黑曜石微光紫（夜间）」**
 
-**三个关键词**：Paper（纸感）· Press（按压）· Print（排印）。
+- **日间模式**：温暖米白微点阵纸张底色 + 纯白卡片 + 炭黑 `1.5px` 硬边框 + `2.5px` 偏移阴影，让界面有实体纸张与实体按键的触感。
+- **夜间模式**：深邃黑曜石蓝黑底（`#0B0D13` / `#0E1118`）+ 暗石板卡片（`#131622`）+ 荧光紫微光（`#A78BFA`），**绝不使用脏黑偏移阴影**，改用柔和深色阴影与紫色微光悬停。
+- **四个关键词**：**Paper**（微点阵纸感）· **Press**（按压位移 + WebAudio 音效）· **Print**（衬线标题 + 虚线收据）· **Obsidian**（护眼暗黑）。
 
 ---
 
 ## 2. 色彩系统（Color Tokens）
 
-### 日间模式（默认）
+### 2.1 日间模式（Light — 默认）
 
 | 语义角色 | Token | 色值 | 用途 |
 |---|---|---|---|
-| 全局底色 | `--background` | `#F6F4EE` | 暖米白纸张底色，页面 body |
-| 卡片表面 | `--surface` | `#FFFFFF` | 卡片、弹窗、抽屉底色 |
-| 柔化辅助区 | `--surface-soft` | `#EFECE4` | 输入框底、次级容器 |
-| 品牌主色 | `--primary` | `#7047EB` | 主按钮、CTA、激活图标 |
-| 主色悬停 | `--primary-hover` | `#5F35DF` | 按钮 hover |
-| 主色按压 | `--primary-active` | `#4F28CE` | 按钮 active |
-| 辅助亮紫 | `--accent` | `#8C6AFF` | 次级强调 |
-| 紫调底 | `--violet-tint` | `#EDE8F5` | 徽章、选中高亮、侧边栏激活底 |
-| 主文字/硬边框 | `--foreground` | `#18181B` | 标题正文 + **所有硬边框** |
-| 次级文字 | `--muted` | `#6B6864` | 说明文字 |
-| 弱边框 | `--border-subtle` | `#E2DFD7` | 非强调分割线 |
+| 全局底色 | `--background` | `#F5F1EB`（GanSpace）/ `#F6F4EE`（POS） | 页面 body + `20px × 20px` 微点阵背景 |
+| 卡片表面 | `--surface` | `#FFFFFF` | 卡片、弹窗、抽屉、Header、Sidebar |
+| 柔化辅助区 | `--surface-soft` | `#EFECE4` | 输入框底、次级容器、徽章底 |
+| 品牌主色 | `--primary` | `#7C3AED`（GanSpace）/ `#7047EB`（POS） | 主按钮、CTA、激活态 |
+| 主色悬停 | `--primary-hover` | `#6D28D9` | 按钮 hover |
+| 主色按压 | `--primary-active` | `#5B21B6` | 按钮 active |
+| 辅助亮紫 | `--accent` | `#8B5CF6` | 次级强调 |
+| 紫调底 | `--violet-tint` | `#EDE9FE` | 徽章、侧边栏激活底、图标圆片 |
+| 主文字 / 硬边框 | `--foreground` / `--border-dark` | `#1A1915` / `#1A1A1A` | 标题正文 + **卡片/按钮硬边框** |
+| 次级文字 | `--muted` | `#6B6962` | 说明文字、表头、时间戳 |
+| 弱边框 | `--border-subtle` | `#E5E1D8` | 列表分割线、次级卡片（`.card-soft`）边框 |
 
-**语义色**（状态）：成功 `emerald-500` / 警告 `amber-500` / 危险 `red-500` / WhatsApp 绿 `#22C55E`。语义色永远不用于大面积底色，只用于小图标圆片、徽章、文字。
+### 2.2 夜间模式（Dark — `html.dark` Obsidian & Luminous Violet）
 
-**铁律**：
-- ❌ 不用深色大面积背景（Storefront 头部用 `violet-tint` + 炭黑下边框，不用黑底）
-- ❌ 不用渐变按钮、玻璃拟态、紫蓝 AI 渐变
-- ✅ 边框永远用炭黑 `#18181B`（1.5px 卡片 / 2px 强调），弱分割才用 `--border-subtle`
-
-### 夜间模式（预留，结构同 Light）
-
-底 `#1C1917` · 卡片 `#251E3E` · 主色 `#7C3AED` · 边框 `#7C3AED` 微光阴影。Token 全部走 CSS 变量，加 `.dark` 类即可切换，组件代码零改动。
-
----
-
-## 3. 字体排版（Typography）
-
-| 角色 | 字体 | Tailwind 类 | 用途 |
+| 语义角色 | Token | 色值 | 用途 |
 |---|---|---|---|
-| 无衬线主力 | Plus Jakarta Sans + Noto Sans SC | `font-sans`（默认） | 正文、按钮、表单 |
-| 展示衬线 | Playfair Display + Noto Serif SC | `.font-serif-display` | 页面大标题、hero、引言 |
-| 等宽数字 | JetBrains Mono + `tabular-nums` | `.font-tabular` | **价格、金额、订单号、数量、时间戳** |
+| 全局底色 | `--background` | `#0B0D13` | 主工作区背景 |
+| 导航/顶栏底色 | Header / Aside | `#0E1118` | 顶部 Header、侧边栏、移动端底栏 |
+| 卡片表面 | `--surface` | `#131622` | 卡片、弹窗、抽屉 |
+| 柔化辅助区 | `--surface-soft` | `#1C2030` | 次级容器、输入框（`#10131D`） |
+| 紫调底 | `--violet-tint` | `#251E3E` | 激活态、徽章底 |
+| 品牌主色 | `--primary` | `#A78BFA` | 暗黑下高对比荧光紫 |
+| 主色悬停 | `--primary-hover` | `#8B5CF6` | 悬停态 |
+| 主文字 | `--foreground` | `#F8FAFC` | 高对比白字 |
+| 次级文字 | `--muted` | `#94A3B8` | 石板灰说明文字 |
+| 边框 | `--border-dark` / `--border-subtle` | `#283046` / `#1E2333` | 利落午夜蓝灰细边框 |
+
+**语义色**（仅用于 `w-9 h-9` 圆片图标、小徽章、状态文字，不铺大面积底色）：
+- 成功 `emerald-500/600`（`bg-emerald-50 dark:bg-emerald-950/60`）
+- 警告 `amber-500/600`（`bg-amber-50 dark:bg-amber-950/60`）
+- 危险 `red-500/600`（`bg-red-50 dark:bg-red-950/60`）
+- WhatsApp 绿 `#22C55E`
+
+---
+
+## 3. 背景纹理与字体排版（Texture & Typography）
+
+### 微点阵纸张底纹
+```css
+body {
+  background-image: radial-gradient(rgba(24, 24, 27, 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+html.dark body {
+  background-image: radial-gradient(rgba(167, 139, 250, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+```
+
+### 字体组合
+| 角色 | 字体 | 类名 | 用途 |
+|---|---|---|---|
+| 无衬线主力 | `Inter` + `Noto Sans SC`（GanSpace） | `font-sans`（默认） | 正文、按钮、表单、导航 |
+| 展示衬线 | `Fraunces` + `Noto Serif SC`（GanSpace） | `.font-serif-display` | `PageHeader` 标题、Auth 引言、Storefront 店名 |
+| 等宽数字 | `JetBrains Mono` + `tabular-nums`（POS） | `.font-tabular` | **金额、订单号、电话、日期、数量、库存、积分** |
 
 **铁律**：
-- 每个页面只有一个衬线大标题（页头卡里），层级靠字号+字重，不靠颜色
-- **一切数字展示都用 `.font-tabular`**——实时跳动的金额/库存不会左右抖动
-- 大写小标签（`uppercase tracking-wider text-[11px] font-bold`）是"编辑感"的关键配件，用在页头 chip、统计卡标签、表单分组标题
-
-Next.js 加载（`layout.tsx`）：
-
-```tsx
-import { Plus_Jakarta_Sans, Playfair_Display, JetBrains_Mono } from "next/font/google";
-const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] });
-const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"] });
-const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
-// <html className={`${jakarta.variable} ${playfair.variable} ${jetbrains.variable}`}>
-```
+- 一切数字、金额、时间、编号必须使用 `.font-tabular`（`font-feature-settings: "tnum" 1, "cv02" 1, "cv03" 1, "cv04" 1`），防止实时刷新时左右抖动。
+- 大写小标签（`text-[11px] font-bold uppercase tracking-wider text-muted`）用于 KPI 标签、表单 `label`、列表分组头。
 
 ---
 
-## 4. 结构性模式（这是"一致性"的核心 ⭐）
+## 4. 核心结构模式（POS × GanSpace 骨架）
 
-> 之前只搬了颜色却不像，问题就出在缺这些**固定版式模式**。任何项目都复用这 6 个模式。
+### 4.1 后台全套外壳（`Header` + 可折叠 `Sidebar` + `MobileNavBar`）
+参考 `POS/src/App.tsx` & `POS/src/components/common/Header.tsx`：
+- **顶部固定 Header**（`sticky top-0`、`backdrop-blur-md`）：
+  - 左侧：移动端汉堡按钮 + 品牌首字母方块徽标 + 品牌字标 + 当前门店/工作区状态胶囊（绿点 Live / 琥珀点 Draft）。
+  - 右侧：快捷外链（如 Storefront）+ **音效开关（SoundToggle）** + **日/夜主题切换（ThemeToggle）** + 退出按钮。
+- **桌面端可折叠 Sidebar**（`w-60` 展开 / `w-[72px]` 折叠，状态存入 `localStorage`）：
+  - 分组导航（`Workspace` / `Operations`），使用矢量图标（`Lucide` 或 `@phosphor-icons/react`），激活态用 `.nav-active`。
+  - 底部固定当前账号/操作员信息卡。
+- **移动端底部导航栏（`MobileNavBar`）+ 侧滑抽屉**：
+  - `md:hidden fixed bottom-0 inset-x-0 h-14 backdrop-blur-md pb-safe`，放 4 个高频核心入口 + `More` 按钮呼出完整侧滑菜单。
 
-### 4.1 分屏 Auth 页（`AuthShell` 组件）
+### 4.2 氛围感分屏登录页（`AuthShell` / `LoginView`）
+参考 `POS/src/components/auth/LoginView.tsx`：
+- **左 55–60%**：深邃 `#0E1118` 氛围画布（或柔和渐变遮罩视觉图）+ 顶部品牌标识 + 左下角「半透明黑底胶囊（带脉冲绿点 `animate-pulse`）」+ `font-serif-display` 衬线引言 + 副标题。
+- **右 40–45%**：**无卡片（Cardless）** 干净表单画布，右上角放音效/主题切换，表单带密码显隐切换与内联错误提示。
 
-登录/注册一律左右分屏：
-- **左 50%**：品牌渐变紫面板（`from-[#2b1a5e] via-[#7047eb] to-[#a78bfa]`）+ 顶部 emoji 品牌符号 + 底部「黑底胶囊状态 chip（带绿点）」+ 衬线引言大字 + 说明
-- **右 50%**：暖米白底 + 品牌字标 + 衬线 "Welcome back" + 表单 + 底部 `🔒 Multi-Tenant RLS Secure Cloud` 信任徽章
+### 4.3 页头卡（`PageHeader`）+ 4 列 KPI 统计卡（`StatCard`）
+参考 `POS/src/components/dashboard/OwnerDashboard.tsx`：
+- `PageHeader`：左侧矢量图标圆角方片 + 大写小标签 chip + 衬线大标题 + 副标题；右侧放筛选器或主操作按钮。
+- `StatCard`：四列网格（移动端两列），右上角 `w-9 h-9 rounded-full` 语义浅色圆片矢量图标，中间超大 `.font-tabular` 加粗数值，底部小字说明。
 
-### 4.2 页头卡（`PageHeader` 组件）
+### 4.4 虚线分隔"收据式"列表卡
+列表类内容（订单、客户、备货单、订单明细）装入 `.neo-card`：
+- 头部使用 `border-b-2 border-dashed` 分隔；
+- 行 hover 使用 `hover:bg-violet-tint/50 dark:hover:bg-[#1C2030]`；
+- 金额/数量/订单号右对齐 + `.font-tabular`。
 
-每个页面顶部一张通栏卡片：
-```
-[ANALYTICS 大写chip]        ← violet-tint 描边胶囊
-Store Overview             ← 衬线 3xl 标题
-Wednesday, 2 Dec · 店名    ← muted 副标题（含日期/上下文）
-                    [右侧操作按钮区]  ← 主行动放这里
-```
-
-### 4.3 统计卡（`StatCard` 组件）
-
-四列网格（移动端两列）：
-```
-TODAY'S ORDERS        [🧾]   ← 大写标签 + 右上彩色圆片图标（violet/green/amber/red 语义）
-0                            ← .font-tabular 3xl 特粗
-Marked as paid today         ← muted 小注
-```
-
-### 4.4 列表卡（"收据"模式）
-
-列表类内容（订单、客户、流水）装进一张 `.neo-card`，**头部区用 2px 虚线分隔**：
-```
-Recent orders（衬线标题）          View all ↗
-─────────────────── (border-dashed)
-行 1 ──────────────────
-行 2 ──────────────────
-```
-行 hover 用 `bg-violet-tint/50`。金额/编号列永远右对齐 + `.font-tabular`。
-
-### 4.5 侧边栏（Dashboard 骨架）
-
-- 左侧固定 `w-64`，`border-r-2 border-ink`，白底
-- 顶部：品牌字标（Jom**Order** 第二字上色）+ 当前店铺/工作区名（`.font-tabular` 小字）
-- 导航项：圆角 14px，激活态 = `violet-tint 底 + 2px 炭黑边 + 2.5px 偏移阴影`；未激活 hover 才出现边框
-- 底部：次级操作（View my store / Log out），`mt-auto` 推到底
-- 移动端：导航条横向滚动
-
-### 4.6 顾客侧 Storefront（对外页面）
-
-- 头部：`violet-tint` 底 + 居中 `Powered by X` 描边徽章 + 衬线店名 + 描述，**`border-b-2 border-ink` 收边**
-- 商品卡：`.neo-card` + 图片 `rounded-2xl border-2 border-ink`
-- 浮动购物车条：底部固定、`border-t-2 border-ink`、紫 CTA 左右分布（左数量右金额）
-- 分类筛选：胶囊 chip，激活 = 紫底白字 + 炭黑边 + 偏移阴影
+### 4.5 顾客端 Storefront & Checkout
+- 头部：`violet-tint`（暗黑 `#0E1118`）+ 顶栏主题/音效开关 + 居中 `Powered by` 徽章 + 衬线店名；
+- 分类筛选：胶囊按钮，激活态为紫底白字 + 硬边偏移阴影；
+- 商品卡：`.neo-card-interactive` + 圆角商品图 + `.font-tabular` 单价；
+- 底部浮动购物车条 + 底部滑入 `CartDrawer` + 虚线收据确认页 + `btn-whatsapp` 一键发送订单。
 
 ---
 
-## 5. 组件规范（CSS 类清单，直接复制）
+## 5. 组件规范（CSS 类清单）
 
-### 触感卡片
-
-```css
-.neo-card             /* 20px 圆角 + 1.5px 炭黑边 + 2.5px 偏移阴影 */
-.neo-card-interactive /* hover 左上浮起 translate(-1px,-1px)，active 右下按压 */
-```
-
-### 按钮（全部胶囊圆角，触控目标 ≥44px）
-
-```css
-.btn          /* 基础：rounded-full + min-h/min-w 44px + font-semibold */
-.btn-primary  /* 紫底白字 + 紫色弥散阴影 0 4px 14px rgba(112,71,235,.35)；active 按压位移 */
-.btn-outline  /* 白底炭黑边 + 偏移阴影；hover 浮起 */
-.btn-whatsapp /* WhatsApp 绿 #22C55E + 炭黑边 + 偏移阴影（对外品牌色保留但加硬边） */
-```
-
-### 表单
-
-```css
-.input  /* rounded-2xl + surface-soft 底 + subtle 边；focus 边变紫 + 底变白 */
-.label  /* text-sm font-semibold */
-```
-
-### 徽章 & 小配件
-
-```css
-.badge          /* 圆角胶囊小标签 */
-.badge-outline  /* violet-tint 底 + 炭黑边 —— 状态/筛选/页头 chip 通用 */
-.nav-active     /* 侧边栏/Tab 激活态 */
-.touch-target-min /* 强制 44px 最小触控区（WCAG Target Size） */
-```
-
----
-
-## 6. 动效与多感官反馈
-
-| 场景 | 动效 | 参数 |
+| 类名 | 日间表现 | 夜间表现（`html.dark`） |
 |---|---|---|
-| 卡片 hover | 左上浮起 | `translate(-1px,-1px)` + 阴影加深，120ms ease |
-| 按钮按下 | 右下按压 | `translate(1.5px,1.5px)` + 阴影缩到 1px |
-| 弹窗/抽屉 | 底部滑入 | 圆角 24px 顶部 + 桌面端居中带偏移阴影 |
-| 成功时刻（下单/结账） | `canvas-confetti` 礼花 | 紫色系粒子（`#7047EB` `#8C6AFF`），1.5s |
-| 按键/结账音效 | `src/utils/audio.ts` WebAudio 合成 | 短促 click / 上行双音 success |
-| 全局 | 不用骨架屏闪烁；页面切换无动画（instant） | — |
+| `.neo-card` | `16px` 圆角 + `1.5px solid #1A1A1A` + `3.5px 3.5px 0 #1A1A1A` | `1px solid #242A3D` + `0 4px 20px -2px rgba(0,0,0,0.45)` |
+| `.card-soft` | `14px` 圆角 + `1px solid #E7E3DC` + `1.5px` 轻阴影（次级容器） | `1px solid #202538` + `0 2px 10px rgba(0,0,0,0.3)` |
+| `.card-warm` | `16px` 圆角 + `border-left: 4px solid #7C3AED` 强调卡 | `border-left: 4px solid #A78BFA` |
+| `.neo-card-interactive` | hover 左上浮起 `(-1px,-1px)` + `:has()` 嵌套防护盾 | hover 边框变 `#8C6AFF` + 紫色微光阴影 |
+| `.badge-editorial` | `#1A1A1A` 实心炭黑 + 白字 `8px` 圆角大写 | `#251E3E` 底 + `#C4B5FD` 紫字 |
+| `.badge-soft` | `#F5F1EB` 暖灰底 + `1px solid #D8D5CF` | `#1C2030` 底 + `#283046` 边 |
+| `.btn-primary` | 胶囊圆角 + `#7C3AED` + 紫色弥散阴影，hover 上浮 | 同左（高对比白字） |
+| `.btn-outline` | 白底 + `1.5px` 炭黑边 + 偏移阴影，hover 上浮、active 按压 | `#161A28` 底 + `#283046` 边，hover 边框变 `#8C6AFF` |
+| `.btn-whatsapp` | `#22C55E` + 炭黑硬边 + 偏移阴影 | `#22C55E` + 绿色弥散阴影 |
+| `.input` | `12px` 圆角 + `#EFECE4` 底 + `#E5E1D8` 边；focus 紫边 + 白底 | `#10131D` 底 + `#283046` 边；focus `#8C6AFF` + 紫光环 |
+| `.nav-active` | `#EDE9FE` 底 + 炭黑硬边 + `2px` 偏移阴影 | `#251E3E` 底 + `rgba(167,139,250,0.4)` 边 + 紫光阴影 |
 
 ---
 
-## 7. 无障碍与触控（不可妥协）
+## 6. 动效、音效与无障碍
 
-- 触控目标 **≥44×44px**，目标之间 **≥8px** 间距（WCAG 2.5.8 / iOS 44pt / Android 48dp）
-- 所有交互控件有可见 focus 态（input focus 紫边）
-- 数字对比度：正文炭黑 on 米白 ≈ 13:1；白字 on 电光紫 ≈ 5.2:1 ✅
-- 图标若仅装饰：`aria-hidden`；有意义：提供文字替代
-
----
-
-## 8. 新项目套用清单（Copy-Paste 启动包）
-
-开新系统时按顺序做：
-
-1. **复制 `globals.css`**（token + 组件类，改品牌主色只需换 `--primary` 三档）
-2. **`layout.tsx` 挂三套字体**（Jakarta / Playfair / JetBrains）
-3. **复制 3 个共享组件**：`auth-shell.tsx`、`page-header.tsx`（PageHeader + StatCard）、`nav-link.tsx`
-4. **页面骨架**：Dashboard = 侧边栏(4.5) + PageHeader(4.2) + StatCard 网格(4.3) + 列表卡(4.4)；对外页 = Storefront 模式(4.6)；Auth = 分屏(4.1)
-5. **自查一致性**（对照截图）：
-   - [ ] 每页只有一个衬线标题，在页头卡里
-   - [ ] 所有数字都是 `.font-tabular`
-   - [ ] 卡片有炭黑边+偏移阴影，按钮按下会位移
-   - [ ] 大写 chip / 标签无处不在（编辑感）
-   - [ ] 无渐变按钮、无玻璃拟态、无深色大底
-6. 让 ui-ux-pro-max skill 做交叉验证：
-   ```bash
-   python ~/.agents/skills/ui-ux-pro-max/src/ui-ux-pro-max/scripts/search.py "<产品关键词>" --domain product -n 3
-   ```
+- **WebAudio 触感音效（`src/utils/audio.ts`）**：零外部音频文件，纯 WebAudio 合成：
+  - `sounds.playTap()`：按钮、Tab 切换、加购时的短促清脆点击音；
+  - `sounds.playCheckoutSuccess()`：下单、保存、登录成功时的上行和弦提示音；
+  - `sounds.playWarning()`：校验失败时的低音提示。
+- **触控与无障碍**：所有交互目标 `min-height: 44px`，输入框具备清晰 `:focus` 紫光环，所有图标优先使用矢量图标（`Lucide` / `Phosphor`）。
 
 ---
 
-## 9. 反模式黑名单（一眼看出"不像我做的"）
+## 7. 反模式黑名单（一眼看出"不像我做的"）
 
 | ❌ 禁止 | ✅ 改用 |
 |---|---|
-| 圆角 8px 小按钮、扁平无阴影 | 胶囊按钮 + 偏移阴影 |
-| 灰边框 `#E5E7EB` 做卡片描边 | 炭黑 `#18181B` 1.5px |
-| Inter / system-ui 默认字体 | Jakarta + Playfair 组合 |
-| 数字用普通字体 | `.font-tabular` |
-| 深色 hero 大底 | `violet-tint` 底 + 炭黑收边 |
-| 渐变 CTA、玻璃卡 | 纯色紫 CTA + 纸感卡片 |
-| 图标铺满导航 | emoji 图标圆片（后期换 Phosphor） |
-| 骨架屏 / 淡入动画 | instant 渲染 + 按压位移反馈 |
+| 在导航、KPI 卡、标题里堆砌 emoji（如 🏮🛒🍜⚠️🔗） | 统一使用 `Lucide` / `Phosphor` 矢量图标 + 语义色圆片 |
+| 暗黑模式继续用刺眼纯黑偏移方块阴影 | 暗黑模式用 `#0B0D13` / `#131622` + 柔和阴影 + 紫色微光边框 |
+| 只有日间没有夜间模式切换 | 顶栏标配日/夜主题切换 + 音效开关 |
+| 左侧边栏不可折叠、移动端无底部导航 | 桌面端可折叠 Sidebar + 移动端 `MobileNavBar` + 抽屉 |
+| 灰边框 `#E5E7EB` 卡片、8px 小圆角扁平按钮 | `.neo-card` + 胶囊按压按钮 + `.font-tabular` 等宽数字 |
+| 骨架屏闪烁、渐变按钮、玻璃拟态大底卡片 | instant 渲染 + 纯色紫 CTA + 暖纸/黑曜石实体卡片 |

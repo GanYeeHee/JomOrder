@@ -81,7 +81,7 @@ export function ProductsManager({
       />
 
       {/* Categories bar */}
-      <div className="neo-card flex flex-wrap items-center justify-between gap-3 p-4">
+      <div className="card-soft flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-muted mr-1">
             <Tag size={13} weight="bold" />
