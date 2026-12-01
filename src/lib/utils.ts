@@ -14,12 +14,13 @@ export function slugify(name: string): string {
   );
 }
 
-// Build a wa.me deep link with prefilled order summary text.
+// Build a WhatsApp deep link with CRLF (\r\n) line breaks so Windows Desktop & Web preserve newlines.
 export function buildWhatsAppLink(phone: string, message: string): string {
   const digits = phone.replace(/\D/g, "");
   // Malaysian numbers: 6012xxxxxxx; strip leading 0 for local formats
   const normalized = digits.startsWith("0") ? `6${digits}` : digits;
-  return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+  const crlfMessage = message.replace(/\r?\n/g, "\r\n");
+  return `https://api.whatsapp.com/send?phone=${normalized}&text=${encodeURIComponent(crlfMessage)}`;
 }
 
 export function buildOrderSummary(opts: {
