@@ -3,8 +3,17 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import {
+  Storefront,
+  ShoppingBag,
+  ArrowRight,
+  ArrowLeft,
+  Eye,
+  EyeSlash,
+} from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell } from "@/components/auth-shell";
+import { sounds } from "@/utils/audio";
 
 function SignupForm() {
   const router = useRouter();
@@ -18,14 +27,17 @@ function SignupForm() {
     email: "",
     password: "",
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set =
+    (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+      setForm((f) => ({ ...f, [k]: e.target.value }));
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    sounds.playTap();
     setLoading(true);
     setError(null);
     const supabase = createClient();
@@ -42,10 +54,12 @@ function SignupForm() {
       },
     });
     if (error) {
+      sounds.playWarning();
       setError(error.message);
       setLoading(false);
       return;
     }
+    sounds.playCheckoutSuccess();
     if (data.session) {
       router.push(role === "merchant" ? "/dashboard/onboarding" : "/account");
       router.refresh();
@@ -63,62 +77,137 @@ function SignupForm() {
       quote="From WhatsApp chaos to a proper order book."
       quoteSub="Register once, get your own storefront link, and let every customer order land neatly in your dashboard — and in your WhatsApp."
     >
-      <div className="mb-8 flex items-center justify-between">
-        <Link href="/" className="text-xl font-extrabold tracking-tight text-ink">
-          Jom<span className="text-primary">Order</span>
-        </Link>
-        <Link href="/" className="btn-outline px-3 py-1.5 text-xs">
-          ← Home
+      <div className="mb-6 flex items-center justify-between">
+        <span className="badge-outline text-[11px] uppercase tracking-wider">
+          Register
+        </span>
+        <Link
+          href="/"
+          onClick={() => sounds.playTap()}
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-muted hover:text-primary transition-colors"
+        >
+          <ArrowLeft size={14} weight="bold" />
+          Home
         </Link>
       </div>
 
-      <h1 className="font-serif-display text-3xl font-bold">Create your account</h1>
+      <h1 className="font-serif-display text-3xl font-bold text-ink">
+        Create your account
+      </h1>
 
-      <div className="mt-6 grid grid-cols-2 gap-3">
+      <div className="mt-5 grid grid-cols-2 gap-3">
         {(
           [
-            ["merchant", "🏪 I'm a seller"],
-            ["customer", "🛒 I'm a customer"],
+            ["merchant", "I'm a seller", Storefront],
+            ["customer", "I'm a customer", ShoppingBag],
           ] as const
-        ).map(([r, label]) => (
+        ).map(([r, label, Icon]) => (
           <button
             key={r}
             type="button"
-            onClick={() => setRole(r)}
-            className={`touch-target-min rounded-2xl px-3 py-3 text-sm font-bold transition-all ${
+            onClick={() => {
+              sounds.playTap();
+              setRole(r);
+            }}
+            className={`touch-target-min flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold transition-all cursor-pointer ${
               role === r
-                ? "border-2 border-ink bg-violet-tint shadow-[2.5px_2.5px_0px_#18181b]"
-                : "border-2 border-transparent bg-surface-soft text-muted hover:text-ink"
+                ? "nav-active"
+                : "border border-line dark:border-[#283046] bg-surface-soft dark:bg-[#161A26] text-muted hover:text-ink"
             }`}
           >
-            {label}
+            <Icon size={17} weight={role === r ? "fill" : "bold"} />
+            <span>{label}</span>
           </button>
         ))}
       </div>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
-          <label className="label" htmlFor="fullName">Full name</label>
-          <input id="fullName" required className="input" value={form.fullName} onChange={set("fullName")} placeholder="Aisyah Binti Ali" />
+          <label className="label" htmlFor="fullName">
+            Full name
+          </label>
+          <input
+            id="fullName"
+            required
+            className="input"
+            value={form.fullName}
+            onChange={set("fullName")}
+            placeholder="Aisyah Binti Ali"
+          />
         </div>
         <div>
-          <label className="label" htmlFor="whatsapp">WhatsApp number</label>
-          <input id="whatsapp" required className="input" value={form.whatsapp} onChange={set("whatsapp")} placeholder="012-345 6789" />
+          <label className="label" htmlFor="whatsapp">
+            WhatsApp number
+          </label>
+          <input
+            id="whatsapp"
+            required
+            className="input font-tabular"
+            value={form.whatsapp}
+            onChange={set("whatsapp")}
+            placeholder="012-345 6789"
+          />
         </div>
         <div>
-          <label className="label" htmlFor="email">Email address</label>
-          <input id="email" type="email" required className="input" value={form.email} onChange={set("email")} placeholder="name@store.com" />
+          <label className="label" htmlFor="email">
+            Email address
+          </label>
+          <input
+            id="email"
+            type="email"
+            required
+            className="input"
+            value={form.email}
+            onChange={set("email")}
+            placeholder="name@store.com"
+          />
         </div>
         <div>
           <div className="flex items-center justify-between">
-            <label className="label" htmlFor="password">Password</label>
-            <span className="text-xs text-muted">Min. 6 characters</span>
+            <label className="label" htmlFor="password">
+              Password
+            </label>
+            <span className="text-[11px] font-medium text-muted">
+              Min. 6 characters
+            </span>
           </div>
-          <input id="password" type="password" required minLength={6} className="input" value={form.password} onChange={set("password")} placeholder="••••••••" />
+          <div className="relative">
+            <input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              required
+              minLength={6}
+              className="input pr-11"
+              value={form.password}
+              onChange={set("password")}
+              placeholder="••••••••"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink cursor-pointer"
+            >
+              {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
         </div>
-        {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
-        <button type="submit" disabled={loading} className="btn-primary w-full py-3.5 text-base">
-          {loading ? "Creating account..." : role === "merchant" ? "Create my store →" : "Create account →"}
+        {error && (
+          <div className="rounded-xl border border-red-300 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-3.5 py-2.5 text-xs font-semibold text-red-600 dark:text-red-400">
+            {error}
+          </div>
+        )}
+        <button
+          type="submit"
+          disabled={loading}
+          className="btn-primary w-full py-3.5 text-sm"
+        >
+          {loading
+            ? "Creating account..."
+            : role === "merchant"
+              ? "Create my store"
+              : "Create account"}
+          {!loading && <ArrowRight size={16} weight="bold" />}
         </button>
       </form>
 
@@ -127,9 +216,6 @@ function SignupForm() {
         <Link href="/login" className="font-bold text-primary hover:underline">
           Sign in
         </Link>
-      </p>
-      <p className="mt-8 flex items-center justify-center gap-1.5 text-xs font-semibold text-primary">
-        🔒 Multi-Tenant RLS Secure Cloud
       </p>
     </AuthShell>
   );

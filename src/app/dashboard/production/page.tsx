@@ -1,8 +1,10 @@
 export const instant = false;
 
 import { redirect } from "next/navigation";
+import { CookingPot, Package, Receipt } from "@phosphor-icons/react/dist/ssr";
 import { createClient } from "@/lib/supabase/server";
 import { formatRM } from "@/lib/utils";
+import { PageHeader, StatCard } from "@/components/page-header";
 
 export default async function ProductionPage({
   searchParams,
@@ -26,15 +28,15 @@ export default async function ProductionPage({
       ? dateParam
       : new Date().toISOString().slice(0, 10);
 
-  // All non-cancelled orders for that date
   const { data: orders } = await supabase
     .from("orders")
-    .select("id, order_number, total_amount, status, order_items(product_name, quantity, unit_price, line_total)")
+    .select(
+      "id, order_number, total_amount, status, order_items(product_name, quantity, unit_price, line_total)",
+    )
     .eq("business_id", business.id)
     .eq("pickup_date", date)
     .neq("status", "cancelled");
 
-  // Aggregate quantities per product
   const tally = new Map<string, { qty: number; revenue: number }>();
   for (const o of orders ?? []) {
     for (const item of o.order_items ?? []) {
@@ -52,55 +54,80 @@ export default async function ProductionPage({
   );
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="text-2xl font-bold">Production planner</h1>
-      <p className="mt-1 text-sm text-muted">
-        How much of each item to make for the selected date.
-      </p>
+    <div className="mx-auto max-w-5xl space-y-5">
+      <PageHeader
+        chip="Kitchen Prep"
+        title="Production Planner"
+        subtitle={`Exact quantities to prepare for ${date}`}
+        icon={<CookingPot size={18} weight="bold" />}
+        actions={
+          <form className="flex items-center gap-2" method="get">
+            <input
+              type="date"
+              name="date"
+              defaultValue={date}
+              className="input font-tabular w-auto py-2 text-xs"
+            />
+            <button type="submit" className="btn-primary px-4 py-2 text-xs">
+              Show
+            </button>
+          </form>
+        }
+      />
 
-      <form className="mt-4 flex items-end gap-3" method="get">
-        <div>
-          <label className="label">Date</label>
-          <input type="date" name="date" defaultValue={date} className="input" />
-        </div>
-        <button type="submit" className="btn-primary">
-          Show
-        </button>
-      </form>
-
-      <div className="mt-6 grid grid-cols-2 gap-3">
-        <div className="card">
-          <p className="text-3xl font-bold text-primary">{totalPieces}</p>
-          <p className="text-sm text-muted">Total pieces to make</p>
-        </div>
-        <div className="card">
-          <p className="text-3xl font-bold text-primary">{orders?.length ?? 0}</p>
-          <p className="text-sm text-muted">Orders ({formatRM(totalRevenue)})</p>
-        </div>
+      <div className="grid grid-cols-2 gap-4">
+        <StatCard
+          label="Total Pieces"
+          value={totalPieces}
+          icon={<Package size={18} weight="bold" />}
+          tone="violet"
+          hint="Units to prepare for this date"
+        />
+        <StatCard
+          label="Scheduled Orders"
+          value={orders?.length ?? 0}
+          icon={<Receipt size={18} weight="bold" />}
+          tone="green"
+          hint={`Est. ${formatRM(totalRevenue)}`}
+        />
       </div>
 
-      <div className="card mt-4 p-0">
+      <div className="neo-card overflow-hidden p-0">
+        <div className="flex items-center justify-between border-b-2 border-dashed border-line dark:border-[#242A3D] px-6 py-3.5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-muted">
+            Prep Sheet
+          </span>
+          <span className="font-tabular text-xs font-bold text-muted">
+            {rows.length} items
+          </span>
+        </div>
+
         {rows.length === 0 ? (
-          <p className="p-6 text-center text-sm text-muted">
-            No orders for this date.
+          <p className="p-10 text-center text-sm text-muted">
+            No orders scheduled for this date.
           </p>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-line text-left text-muted">
-                <th className="px-4 py-3 font-medium">Product</th>
-                <th className="px-4 py-3 text-right font-medium">Required</th>
-                <th className="px-4 py-3 text-right font-medium">Revenue</th>
+              <tr className="border-b border-line dark:border-[#1E2333] text-left text-[11px] font-bold uppercase tracking-wider text-muted">
+                <th className="px-6 py-3">Product</th>
+                <th className="px-6 py-3 text-right">Required</th>
+                <th className="px-6 py-3 text-right">Revenue</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-line dark:divide-[#1E2333]">
               {rows.map(([name, t]) => (
-                <tr key={name}>
-                  <td className="px-4 py-3 font-medium">{name}</td>
-                  <td className="px-4 py-3 text-right font-bold text-primary">
+                <tr
+                  key={name}
+                  className="transition-colors hover:bg-violet-tint/40 dark:hover:bg-[#1C2030]"
+                >
+                  <td className="px-6 py-3.5 font-bold text-ink">{name}</td>
+                  <td className="font-tabular px-6 py-3.5 text-right font-extrabold text-primary">
                     {t.qty} pcs
                   </td>
-                  <td className="px-4 py-3 text-right">{formatRM(t.revenue)}</td>
+                  <td className="font-tabular px-6 py-3.5 text-right font-semibold text-ink">
+                    {formatRM(t.revenue)}
+                  </td>
                 </tr>
               ))}
             </tbody>

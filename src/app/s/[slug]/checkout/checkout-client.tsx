@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ShoppingCart, ArrowLeft, ArrowRight } from "@phosphor-icons/react";
 import type { Business } from "@/lib/types";
 import { formatRM } from "@/lib/utils";
+import { PageHeader } from "@/components/page-header";
+import { sounds } from "@/utils/audio";
 
 type CartItem = {
   productId: string;
@@ -45,6 +48,7 @@ export function CheckoutClient({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    sounds.playTap();
     setLoading(true);
     setError(null);
     const res = await fetch(`/api/orders`, {
@@ -52,7 +56,10 @@ export function CheckoutClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         slug: business.slug,
-        items: cart.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+        items: cart.map((i) => ({
+          productId: i.productId,
+          quantity: i.quantity,
+        })),
         customerName: form.name,
         customerPhone: form.phone,
         orderType: form.orderType,
@@ -63,26 +70,40 @@ export function CheckoutClient({
     });
     const data = await res.json();
     if (!res.ok) {
+      sounds.playWarning();
       setError(data.error ?? "Failed to place order");
       setLoading(false);
       return;
     }
+    sounds.playCheckoutSuccess();
     sessionStorage.removeItem(cartKey);
     router.push(`/s/${business.slug}/order/${data.orderId}`);
   }
 
   const set =
     (k: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    (
+      e: React.ChangeEvent<
+        HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+      >,
+    ) =>
       setForm((f) => ({ ...f, [k]: e.target.value }));
 
   if (cart.length === 0) {
     return (
       <main className="flex flex-1 items-center justify-center px-6">
-        <div className="card max-w-sm text-center">
-          <p className="text-3xl">🛒</p>
-          <p className="mt-2 text-sm text-muted">Your cart is empty.</p>
-          <button onClick={() => router.push(`/s/${business.slug}`)} className="btn-primary mt-4">
+        <div className="neo-card max-w-sm p-8 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-tint text-primary">
+            <ShoppingCart size={24} weight="bold" />
+          </span>
+          <p className="mt-3 text-sm font-semibold text-muted">
+            Your cart is empty.
+          </p>
+          <button
+            type="button"
+            onClick={() => router.push(`/s/${business.slug}`)}
+            className="btn-primary mt-5"
+          >
             Back to menu
           </button>
         </div>
@@ -92,41 +113,89 @@ export function CheckoutClient({
 
   return (
     <main className="flex-1 px-4 py-8">
-      <div className="mx-auto max-w-lg">
-        <h1 className="text-2xl font-bold">Checkout</h1>
-        <p className="mt-1 text-sm text-muted">{business.name}</p>
+      <div className="mx-auto max-w-xl space-y-5">
+        <PageHeader
+          chip="Checkout"
+          title="Complete Your Order"
+          subtitle={business.name}
+          icon={<ShoppingCart size={18} weight="bold" />}
+          actions={
+            <button
+              type="button"
+              onClick={() => router.push(`/s/${business.slug}`)}
+              className="btn-outline text-xs"
+            >
+              <ArrowLeft size={14} weight="bold" />
+              Menu
+            </button>
+          }
+        />
 
-        {/* Order summary */}
-        <div className="card mt-5">
-          {cart.map((i) => (
-            <div key={i.productId} className="flex justify-between py-1 text-sm">
-              <span>
-                {i.name} × {i.quantity}
-              </span>
-              <span className="font-medium">{formatRM(i.price * i.quantity)}</span>
-            </div>
-          ))}
-          <div className="mt-2 flex justify-between border-t border-line pt-2 font-bold">
-            <span>Total</span>
-            <span className="text-primary">{formatRM(total)}</span>
+        {/* Order summary receipt */}
+        <div className="neo-card overflow-hidden p-0">
+          <div className="border-b-2 border-dashed border-line dark:border-[#242A3D] px-6 py-3.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-muted">
+              Order Summary
+            </span>
+          </div>
+          <div className="divide-y divide-line dark:divide-[#1E2333] px-6">
+            {cart.map((i) => (
+              <div
+                key={i.productId}
+                className="flex items-center justify-between py-3 text-sm"
+              >
+                <span className="font-medium text-ink">
+                  {i.name}{" "}
+                  <span className="font-tabular text-muted">× {i.quantity}</span>
+                </span>
+                <span className="font-tabular font-bold text-ink">
+                  {formatRM(i.price * i.quantity)}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="flex items-center justify-between border-t-2 border-dashed border-line dark:border-[#242A3D] bg-surface-soft/50 dark:bg-[#161A26] px-6 py-4">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted">
+              Total
+            </span>
+            <span className="font-tabular text-xl font-extrabold text-primary">
+              {formatRM(total)}
+            </span>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="card mt-4 space-y-4">
+        <form onSubmit={handleSubmit} className="neo-card space-y-4 p-6">
           <div>
             <label className="label">Your name</label>
-            <input required className="input" value={form.name} onChange={set("name")} placeholder="Siti" />
+            <input
+              required
+              className="input"
+              value={form.name}
+              onChange={set("name")}
+              placeholder="Siti"
+            />
           </div>
           <div>
             <label className="label">WhatsApp number *</label>
-            <input required type="tel" className="input" value={form.phone} onChange={set("phone")} placeholder="012-345 6789" />
+            <input
+              required
+              type="tel"
+              className="input font-tabular"
+              value={form.phone}
+              onChange={set("phone")}
+              placeholder="012-345 6789"
+            />
             <p className="mt-1 text-xs text-muted">
               So the seller can reach you about your order.
             </p>
           </div>
           <div>
             <label className="label">Order type</label>
-            <select className="input" value={form.orderType} onChange={set("orderType")}>
+            <select
+              className="input"
+              value={form.orderType}
+              onChange={set("orderType")}
+            >
               <option value="pickup">Pickup</option>
               <option value="delivery">Delivery</option>
             </select>
@@ -134,25 +203,51 @@ export function CheckoutClient({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="label">Date</label>
-              <input required type="date" className="input" value={form.pickupDate} onChange={set("pickupDate")} />
+              <input
+                required
+                type="date"
+                className="input font-tabular"
+                value={form.pickupDate}
+                onChange={set("pickupDate")}
+              />
             </div>
             <div>
               <label className="label">Time</label>
-              <input required type="time" className="input" value={form.pickupTime} onChange={set("pickupTime")} />
+              <input
+                required
+                type="time"
+                className="input font-tabular"
+                value={form.pickupTime}
+                onChange={set("pickupTime")}
+              />
             </div>
           </div>
           <div>
             <label className="label">Notes (optional)</label>
-            <textarea className="input min-h-16" value={form.notes} onChange={set("notes")} placeholder="Less sweet, extra pandan..." />
+            <textarea
+              className="input min-h-16"
+              value={form.notes}
+              onChange={set("notes")}
+              placeholder="Less sweet, extra pandan..."
+            />
           </div>
           <p className="text-xs text-muted">
-            Payment is arranged directly with the seller (cash / transfer). After
-            placing the order, you&apos;ll be able to send the summary to the
+            Payment is arranged directly with the seller (cash / transfer).
+            After placing the order, you can send the summary to the
             seller&apos;s WhatsApp with one tap.
           </p>
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          <button type="submit" disabled={loading} className="btn-primary w-full py-3">
+          {error && (
+            <p className="text-sm font-semibold text-red-600 dark:text-red-400">
+              {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn-primary w-full py-3.5 text-sm"
+          >
             {loading ? "Placing order..." : "Place order"}
+            {!loading && <ArrowRight size={16} weight="bold" />}
           </button>
         </form>
       </div>

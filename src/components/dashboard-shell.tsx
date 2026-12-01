@@ -1,0 +1,416 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  SquaresFour,
+  Receipt,
+  Basket,
+  Users,
+  CookingPot,
+  Sparkle,
+  GearSix,
+  List,
+  X,
+  ArrowSquareOut,
+  SignOut,
+  CaretLeft,
+  CaretRight,
+  Storefront,
+} from "@phosphor-icons/react";
+import { createClient } from "@/lib/supabase/client";
+import { sounds } from "@/utils/audio";
+import { ThemeToggleButton, SoundToggleButton } from "./theme-sound-controls";
+
+interface DashboardShellProps {
+  business: {
+    id: string;
+    name: string;
+    slug: string;
+    published: boolean;
+  } | null;
+  profile: {
+    full_name: string | null;
+  } | null;
+  children: React.ReactNode;
+}
+
+type NavItem = {
+  href: string;
+  label: string;
+  icon: typeof SquaresFour;
+  exact?: boolean;
+};
+
+const WORKSPACE_NAV: NavItem[] = [
+  { href: "/dashboard", label: "Overview", icon: SquaresFour, exact: true },
+  { href: "/dashboard/orders", label: "Orders", icon: Receipt },
+  { href: "/dashboard/products", label: "Products", icon: Basket },
+  { href: "/dashboard/customers", label: "Customers", icon: Users },
+];
+
+const OPERATIONS_NAV: NavItem[] = [
+  { href: "/dashboard/production", label: "Production", icon: CookingPot },
+  { href: "/dashboard/ai-parser", label: "AI Parser", icon: Sparkle },
+  { href: "/dashboard/settings", label: "Settings", icon: GearSix },
+];
+
+const MOBILE_TABS = [
+  { href: "/dashboard", label: "Overview", icon: SquaresFour, exact: true },
+  { href: "/dashboard/orders", label: "Orders", icon: Receipt },
+  { href: "/dashboard/products", label: "Products", icon: Basket },
+  { href: "/dashboard/production", label: "Prep", icon: CookingPot },
+];
+
+export function DashboardShell({
+  business,
+  profile,
+  children,
+}: DashboardShellProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("jomorder_sidebar_collapsed");
+      if (saved === "true") setCollapsed(true);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleCollapsed = () => {
+    sounds.playTap();
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("jomorder_sidebar_collapsed", String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const isActive = (href: string, exact?: boolean) =>
+    exact ? pathname === href : pathname.startsWith(href);
+
+  const handleSignOut = async () => {
+    sounds.playTap();
+    await createClient().auth.signOut();
+    router.push("/login");
+    router.refresh();
+  };
+
+  const initials = (business?.name ?? profile?.full_name ?? "JO")
+    .trim()
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  return (
+    <div className="flex min-h-screen flex-1 flex-col bg-background">
+      {/* Top Header (TAPAU POS style) */}
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line dark:border-[#202538] bg-surface/95 dark:bg-[#0E1118]/95 px-3 py-2.5 backdrop-blur-md sm:px-6 select-none">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              sounds.playTap();
+              setMobileMenuOpen(true);
+            }}
+            aria-label="Open navigation"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line-dark dark:border-[#283046] bg-surface dark:bg-[#161A26] text-ink shadow-[1.5px_1.5px_0px_#18181b] dark:shadow-none active:scale-95 md:hidden cursor-pointer"
+          >
+            <List size={18} weight="bold" />
+          </button>
+
+          <Link
+            href="/dashboard"
+            onClick={() => sounds.playTap()}
+            className="flex items-center gap-2.5 shrink-0"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border-[1.5px] border-line-dark dark:border-[#283046] bg-violet-tint text-xs font-extrabold text-primary shadow-[1.5px_1.5px_0px_#18181b] dark:shadow-none">
+              {initials}
+            </span>
+            <span className="text-base font-extrabold tracking-tight text-ink sm:text-lg">
+              Jom<span className="text-primary">Order</span>
+            </span>
+          </Link>
+
+          {business && (
+            <div className="hidden items-center gap-2 rounded-full border border-line dark:border-[#283046] bg-surface-soft dark:bg-[#161A26] px-3 py-1 sm:flex">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  business.published ? "bg-emerald-500" : "bg-amber-500"
+                }`}
+              />
+              <span className="max-w-44 truncate text-xs font-bold text-ink">
+                {business.name}
+              </span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted">
+                {business.published ? "Live" : "Draft"}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {business?.published && business.slug && (
+            <Link
+              href={`/s/${business.slug}`}
+              target="_blank"
+              onClick={() => sounds.playTap()}
+              className="hidden items-center gap-1.5 rounded-xl border border-line-dark/20 dark:border-[#283046] bg-violet-tint px-3 py-1.5 text-xs font-bold text-primary hover:border-primary transition-all sm:inline-flex"
+            >
+              <Storefront size={14} weight="bold" />
+              <span>Storefront</span>
+              <ArrowSquareOut size={12} weight="bold" />
+            </Link>
+          )}
+          <SoundToggleButton />
+          <ThemeToggleButton />
+          <button
+            type="button"
+            onClick={handleSignOut}
+            title="Log out"
+            className="hidden h-9 items-center gap-1.5 rounded-xl border border-line-dark/20 dark:border-[#283046] bg-surface-soft dark:bg-[#161A26] px-3 text-xs font-bold text-muted hover:border-red-400 hover:text-red-500 transition-all md:inline-flex cursor-pointer"
+          >
+            <SignOut size={15} weight="bold" />
+            <span className="hidden lg:inline">Log out</span>
+          </button>
+        </div>
+      </header>
+
+      <div className="flex flex-1 min-h-0">
+        {/* Collapsible Desktop Sidebar (TAPAU POS style) */}
+        <aside
+          className={`hidden md:flex flex-col border-r border-line dark:border-[#202538] bg-surface dark:bg-[#0E1118] transition-all duration-200 shrink-0 ${
+            collapsed ? "w-[72px] px-2.5" : "w-60 px-3.5"
+          } py-4`}
+        >
+          <div className="flex items-center justify-between px-1.5 pb-3">
+            {!collapsed && (
+              <span className="text-[10px] font-bold uppercase tracking-widest text-muted">
+                Workspace
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg border border-line dark:border-[#283046] text-muted hover:border-primary hover:text-primary transition-colors cursor-pointer"
+            >
+              {collapsed ? (
+                <CaretRight size={14} weight="bold" />
+              ) : (
+                <CaretLeft size={14} weight="bold" />
+              )}
+            </button>
+          </div>
+
+          <nav className="flex flex-col gap-1">
+            {WORKSPACE_NAV.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(item.href, item.exact);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => sounds.playTap()}
+                  title={collapsed ? item.label : undefined}
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all ${
+                    collapsed ? "justify-center px-0" : ""
+                  } ${
+                    active
+                      ? "nav-active"
+                      : "border border-transparent text-muted hover:bg-surface-soft dark:hover:bg-[#161A26] hover:text-ink"
+                  }`}
+                >
+                  <Icon size={18} weight={active ? "fill" : "bold"} className="shrink-0" />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="my-4 border-t border-line dark:border-[#202538]" />
+
+          {!collapsed && (
+            <span className="px-1.5 pb-2 text-[10px] font-bold uppercase tracking-widest text-muted">
+              Operations
+            </span>
+          )}
+
+          <nav className="flex flex-col gap-1">
+            {OPERATIONS_NAV.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => sounds.playTap()}
+                  title={collapsed ? item.label : undefined}
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all ${
+                    collapsed ? "justify-center px-0" : ""
+                  } ${
+                    active
+                      ? "nav-active"
+                      : "border border-transparent text-muted hover:bg-surface-soft dark:hover:bg-[#161A26] hover:text-ink"
+                  }`}
+                >
+                  <Icon size={18} weight={active ? "fill" : "bold"} className="shrink-0" />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Bottom Merchant Card */}
+          {!collapsed && (
+            <div className="mt-auto pt-4">
+              <div className="rounded-2xl border border-line dark:border-[#242A3D] bg-surface-soft/70 dark:bg-[#141724] p-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-tint text-xs font-extrabold text-primary">
+                    {(profile?.full_name ?? "M")[0].toUpperCase()}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold text-ink">
+                      {profile?.full_name ?? "Merchant"}
+                    </p>
+                    <p className="text-[10px] font-medium text-muted">
+                      Owner Account
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </aside>
+
+        {/* Main Workspace Content */}
+        <main className="flex-1 min-w-0 px-4 py-5 pb-24 md:px-8 md:py-7 md:pb-10">
+          {children}
+        </main>
+      </div>
+
+      {/* Mobile Bottom Navigation Bar (TAPAU POS style) */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 flex h-14 items-center justify-around border-t border-line dark:border-[#202538] bg-surface/95 dark:bg-[#0E1118]/95 backdrop-blur-md pb-safe shadow-[0_-2px_10px_rgba(0,0,0,0.06)] select-none"
+      >
+        {MOBILE_TABS.map((tab) => {
+          const Icon = tab.icon;
+          const active = isActive(tab.href, tab.exact);
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              onClick={() => sounds.playTap()}
+              className={`relative flex flex-1 flex-col items-center justify-center h-full py-1 transition-all ${
+                active ? "text-primary font-extrabold" : "text-muted font-medium"
+              }`}
+            >
+              <Icon size={20} weight={active ? "fill" : "bold"} />
+              <span className="mt-0.5 text-[10px] leading-tight">{tab.label}</span>
+              {active && (
+                <span className="absolute top-0 h-0.5 w-8 rounded-full bg-primary" />
+              )}
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => {
+            sounds.playTap();
+            setMobileMenuOpen(true);
+          }}
+          className="flex flex-1 flex-col items-center justify-center h-full py-1 text-muted font-medium cursor-pointer"
+        >
+          <List size={20} weight="bold" />
+          <span className="mt-0.5 text-[10px] leading-tight">More</span>
+        </button>
+      </nav>
+
+      {/* Mobile Slide-Over Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 flex md:hidden">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="relative z-10 flex w-72 max-w-[82vw] flex-col border-r border-line dark:border-[#202538] bg-surface dark:bg-[#0E1118] p-5 shadow-2xl">
+            <div className="flex items-center justify-between pb-4 border-b border-line dark:border-[#202538]">
+              <div>
+                <p className="text-base font-extrabold text-ink">
+                  Jom<span className="text-primary">Order</span>
+                </p>
+                <p className="text-xs text-muted truncate max-w-44">
+                  {business?.name ?? "My Store"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-line dark:border-[#283046] text-muted"
+              >
+                <X size={16} weight="bold" />
+              </button>
+            </div>
+
+            <div className="mt-4 flex flex-col gap-1 overflow-y-auto">
+              {[...WORKSPACE_NAV, ...OPERATIONS_NAV].map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item.href, item.exact);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => {
+                      sounds.playTap();
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold ${
+                      active ? "nav-active" : "text-muted hover:text-ink"
+                    }`}
+                  >
+                    <Icon size={18} weight={active ? "fill" : "bold"} />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="mt-auto space-y-2 pt-4 border-t border-line dark:border-[#202538]">
+              {business?.published && business.slug && (
+                <Link
+                  href={`/s/${business.slug}`}
+                  target="_blank"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="btn-outline w-full text-xs"
+                >
+                  <Storefront size={15} weight="bold" />
+                  View Storefront
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-full border border-red-300 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-4 py-2 text-xs font-bold text-red-600 dark:text-red-400"
+              >
+                <SignOut size={15} weight="bold" />
+                Log out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

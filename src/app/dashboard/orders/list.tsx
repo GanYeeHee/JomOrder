@@ -2,64 +2,147 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Receipt, ArrowRight } from "@phosphor-icons/react";
 import type { Order } from "@/lib/types";
 import { formatRM } from "@/lib/utils";
+import { PageHeader } from "@/components/page-header";
+import { sounds } from "@/utils/audio";
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "bg-amber-100 text-amber-800",
-  confirmed: "bg-blue-100 text-blue-800",
-  preparing: "bg-purple-100 text-purple-800",
-  ready: "bg-green-100 text-green-800",
-  completed: "bg-violet-tint text-primary",
-  cancelled: "bg-red-100 text-red-700",
+  pending:
+    "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800",
+  confirmed:
+    "bg-sky-100 text-sky-800 border-sky-300 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800",
+  preparing:
+    "bg-purple-100 text-purple-800 border-purple-300 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800",
+  ready:
+    "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800",
+  completed:
+    "bg-violet-tint text-primary border-primary/30 dark:bg-[#251E3E] dark:text-[#C4B5FD] dark:border-violet-700",
+  cancelled:
+    "bg-red-100 text-red-700 border-red-300 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800",
 };
+
+const FILTERS = [
+  "all",
+  "pending",
+  "confirmed",
+  "preparing",
+  "ready",
+  "completed",
+  "cancelled",
+];
 
 export function OrdersList({ orders }: { orders: Order[] }) {
   const [filter, setFilter] = useState<string>("all");
-  const visible = filter === "all" ? orders : orders.filter((o) => o.status === filter);
+  const visible =
+    filter === "all" ? orders : orders.filter((o) => o.status === filter);
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <h1 className="text-2xl font-bold">Orders</h1>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {["all", "pending", "confirmed", "preparing", "ready", "completed", "cancelled"].map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`badge px-3 py-1.5 capitalize ${
-              filter === f ? "bg-primary text-white" : "bg-violet-tint text-primary"
-            }`}
-          >
-            {f}
-          </button>
-        ))}
+    <div className="mx-auto max-w-5xl space-y-5">
+      <PageHeader
+        chip="Order Book"
+        title="Orders"
+        subtitle={`${orders.length} total orders · Filter by fulfilment status`}
+        icon={<Receipt size={18} weight="bold" />}
+      />
+
+      <div className="flex flex-wrap gap-2">
+        {FILTERS.map((f) => {
+          const active = filter === f;
+          const count =
+            f === "all"
+              ? orders.length
+              : orders.filter((o) => o.status === f).length;
+          return (
+            <button
+              key={f}
+              type="button"
+              onClick={() => {
+                sounds.playTap();
+                setFilter(f);
+              }}
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold capitalize transition-all cursor-pointer ${
+                active
+                  ? "border-[1.5px] border-line-dark dark:border-violet-400 bg-primary text-white shadow-[2px_2px_0px_#18181b] dark:shadow-none"
+                  : "border border-line dark:border-[#283046] bg-surface dark:bg-[#131622] text-muted hover:border-ink dark:hover:border-violet-400 hover:text-ink"
+              }`}
+            >
+              <span>{f}</span>
+              <span
+                className={`font-tabular rounded-full px-1.5 py-0.5 text-[10px] ${
+                  active
+                    ? "bg-white/20 text-white"
+                    : "bg-surface-soft dark:bg-[#1C2030] text-muted"
+                }`}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
       </div>
-      <div className="card mt-4 divide-y divide-line p-0">
-        {visible.length === 0 && (
-          <p className="p-6 text-center text-sm text-muted">No orders here.</p>
-        )}
-        {visible.map((o) => (
-          <Link
-            key={o.id}
-            href={`/dashboard/orders/${o.id}`}
-            className="flex items-center justify-between p-4 hover:bg-violet-tint/50"
-          >
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <p className="text-sm font-semibold">{o.order_number}</p>
-                <span className={`badge ${STATUS_COLORS[o.status]}`}>{o.status}</span>
-                {o.payment_status === "unpaid" && (
-                  <span className="badge bg-red-100 text-red-700">unpaid</span>
-                )}
+
+      <div className="neo-card overflow-hidden p-0">
+        <div className="flex items-center justify-between border-b-2 border-dashed border-line dark:border-[#242A3D] px-6 py-3.5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-muted">
+            {filter === "all" ? "All Orders" : `${filter} Orders`}
+          </span>
+          <span className="font-tabular text-xs font-bold text-muted">
+            {visible.length} shown
+          </span>
+        </div>
+
+        <div className="divide-y divide-line dark:divide-[#1E2333]">
+          {visible.length === 0 && (
+            <p className="p-10 text-center text-sm text-muted">
+              No orders in this status.
+            </p>
+          )}
+          {visible.map((o) => (
+            <Link
+              key={o.id}
+              href={`/dashboard/orders/${o.id}`}
+              onClick={() => sounds.playTap()}
+              className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-violet-tint/50 dark:hover:bg-[#1C2030] sm:px-6"
+            >
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-tabular text-sm font-extrabold text-ink">
+                    {o.order_number}
+                  </p>
+                  <span
+                    className={`badge border text-[10px] uppercase tracking-wider ${STATUS_COLORS[o.status] ?? ""}`}
+                  >
+                    {o.status}
+                  </span>
+                  {o.payment_status === "unpaid" ? (
+                    <span className="badge border border-red-300 bg-red-100 text-[10px] uppercase tracking-wider text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300">
+                      unpaid
+                    </span>
+                  ) : (
+                    <span className="badge border border-emerald-300 bg-emerald-100 text-[10px] uppercase tracking-wider text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      paid
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 truncate text-xs text-muted">
+                  {o.customer_name} ·{" "}
+                  <span className="font-tabular">{o.customer_phone}</span> ·{" "}
+                  <span className="font-tabular">
+                    {o.pickup_date ?? "no date"} {o.pickup_time ?? ""}
+                  </span>
+                </p>
               </div>
-              <p className="mt-0.5 truncate text-xs text-muted">
-                {o.customer_name} · {o.customer_phone} ·{" "}
-                {o.pickup_date ?? "no date"} {o.pickup_time ?? ""}
-              </p>
-            </div>
-            <p className="shrink-0 text-sm font-bold">{formatRM(o.total_amount)}</p>
-          </Link>
-        ))}
+              <div className="flex shrink-0 items-center gap-3">
+                <p className="font-tabular text-sm font-extrabold text-ink">
+                  {formatRM(o.total_amount)}
+                </p>
+                <ArrowRight size={15} weight="bold" className="text-muted" />
+              </div>
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   );

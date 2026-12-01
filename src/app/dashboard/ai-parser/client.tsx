@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Sparkle, Check, X } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import type { Product } from "@/lib/types";
 import { formatRM } from "@/lib/utils";
+import { PageHeader } from "@/components/page-header";
+import { sounds } from "@/utils/audio";
 
 type ParsedItem = { product_name: string; quantity: number };
 type Parsed = {
@@ -27,7 +30,6 @@ export function AIParserClient({ products }: { products: Product[] }) {
   const [error, setError] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
-  // Editable extraction results
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [items, setItems] = useState<ParsedItem[]>([]);
@@ -36,6 +38,7 @@ export function AIParserClient({ products }: { products: Product[] }) {
   const [orderType, setOrderType] = useState<"pickup" | "delivery">("pickup");
 
   async function parse() {
+    sounds.playTap();
     setLoading(true);
     setError(null);
     setSavedMsg(null);
@@ -47,9 +50,11 @@ export function AIParserClient({ products }: { products: Product[] }) {
     const data = await res.json();
     setLoading(false);
     if (!res.ok) {
+      sounds.playWarning();
       setError(data.error);
       return;
     }
+    sounds.playCheckoutSuccess();
     const p = data.parsed as Parsed;
     setParsed(p);
     setName(p.customer_name ?? "");
@@ -71,9 +76,9 @@ export function AIParserClient({ products }: { products: Product[] }) {
   }
 
   async function confirmOrder() {
+    sounds.playTap();
     setSaving(true);
     setError(null);
-    // Build order items; try to match product ids by name
     const rows = items.map((i) => {
       const lower = i.product_name.toLowerCase();
       const product = products.find(
@@ -114,6 +119,7 @@ export function AIParserClient({ products }: { products: Product[] }) {
       .select("id, order_number")
       .single();
     if (error) {
+      sounds.playWarning();
       setError(error.message);
       setSaving(false);
       return;
@@ -123,22 +129,23 @@ export function AIParserClient({ products }: { products: Product[] }) {
       .insert(rows.map((r) => ({ ...r, order_id: order.id })));
 
     setSaving(false);
-    setSavedMsg(`Order ${order.order_number} created ✓`);
+    sounds.playCheckoutSuccess();
+    setSavedMsg(`Order ${order.order_number} created`);
     setParsed(null);
     setText("");
     router.refresh();
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold">✨ AI Assistant</h1>
-      <p className="mt-1 text-sm text-muted">
-        Paste a customer&apos;s WhatsApp message. AI extracts the order, you
-        confirm, it&apos;s saved. (Set AI_BASE_URL / AI_API_KEY / AI_MODEL env
-        vars to enable.)
-      </p>
+    <div className="mx-auto max-w-3xl space-y-5">
+      <PageHeader
+        chip="AI Extraction"
+        title="AI Order Parser"
+        subtitle="Paste a customer's WhatsApp message — AI extracts the order, you confirm, it's saved."
+        icon={<Sparkle size={18} weight="bold" />}
+      />
 
-      <div className="card mt-5">
+      <div className="neo-card p-6">
         <label className="label">WhatsApp message</label>
         <textarea
           className="input min-h-32"
@@ -147,29 +154,49 @@ export function AIParserClient({ products }: { products: Product[] }) {
           placeholder="Hi aunty! I want 30 pcs of seri muka and 20 pcs of kuih lapis for Saturday. Pickup at 9am. Thanks!"
         />
         <button
+          type="button"
           onClick={parse}
           disabled={loading || !text.trim()}
-          className="btn-primary mt-3"
+          className="btn-primary mt-4"
         >
+          <Sparkle size={16} weight="bold" />
           {loading ? "Parsing..." : "Parse with AI"}
         </button>
-        {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+        {error && (
+          <p className="mt-3 text-sm font-semibold text-red-600 dark:text-red-400">
+            {error}
+          </p>
+        )}
       </div>
 
       {parsed && (
-        <div className="card mt-4">
-          <h2 className="font-semibold">Extracted order draft</h2>
-          <div className="mt-3 space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+        <div className="neo-card p-6">
+          <div className="border-b-2 border-dashed border-line dark:border-[#242A3D] pb-3 mb-4">
+            <h2 className="font-serif-display text-lg font-bold text-ink">
+              Extracted order draft
+            </h2>
+          </div>
+
+          <div className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="label">Customer name</label>
-                <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
+                <input
+                  className="input"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
               </div>
               <div>
                 <label className="label">WhatsApp</label>
-                <input className="input" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                <input
+                  className="input font-tabular"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
               </div>
             </div>
+
             <div>
               <label className="label">Items</label>
               <div className="space-y-2">
@@ -181,64 +208,98 @@ export function AIParserClient({ products }: { products: Product[] }) {
                       onChange={(e) =>
                         setItems((arr) =>
                           arr.map((it, i) =>
-                            i === idx ? { ...it, product_name: e.target.value } : it,
+                            i === idx
+                              ? { ...it, product_name: e.target.value }
+                              : it,
                           ),
                         )
                       }
                     />
                     <input
-                      type="number" min={1}
-                      className="input w-20"
+                      type="number"
+                      min={1}
+                      className="input font-tabular w-20"
                       value={item.quantity}
                       onChange={(e) =>
                         setItems((arr) =>
                           arr.map((it, i) =>
-                            i === idx ? { ...it, quantity: Math.max(1, +e.target.value) } : it,
+                            i === idx
+                              ? { ...it, quantity: Math.max(1, +e.target.value) }
+                              : it,
                           ),
                         )
                       }
                     />
-                    <span className="w-20 text-right text-sm text-muted">
+                    <span className="font-tabular w-24 text-right text-sm font-bold text-ink">
                       {formatRM(matchPrice(item.product_name) * item.quantity)}
                     </span>
                     <button
-                      onClick={() => setItems((arr) => arr.filter((_, i) => i !== idx))}
-                      className="btn-outline px-2 py-1 text-xs text-red-600"
+                      type="button"
+                      onClick={() =>
+                        setItems((arr) => arr.filter((_, i) => i !== idx))
+                      }
+                      aria-label="Remove item"
+                      className="btn-outline px-2.5 py-2 text-xs text-red-600 dark:text-red-400"
                     >
-                      ✕
+                      <X size={14} weight="bold" />
                     </button>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-3">
+
+            <div className="grid gap-3 sm:grid-cols-3">
               <div>
                 <label className="label">Date</label>
-                <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} />
+                <input
+                  type="date"
+                  className="input font-tabular"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
               </div>
               <div>
                 <label className="label">Time</label>
-                <input type="time" className="input" value={time} onChange={(e) => setTime(e.target.value)} />
+                <input
+                  type="time"
+                  className="input font-tabular"
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                />
               </div>
               <div>
                 <label className="label">Type</label>
-                <select className="input" value={orderType} onChange={(e) => setOrderType(e.target.value as "pickup" | "delivery")}>
+                <select
+                  className="input"
+                  value={orderType}
+                  onChange={(e) =>
+                    setOrderType(e.target.value as "pickup" | "delivery")
+                  }
+                >
                   <option value="pickup">Pickup</option>
                   <option value="delivery">Delivery</option>
                 </select>
               </div>
             </div>
           </div>
-          <button onClick={confirmOrder} disabled={saving} className="btn-primary mt-4 w-full">
-            {saving ? "Creating..." : "✓ Confirm & create order"}
+
+          <button
+            type="button"
+            onClick={confirmOrder}
+            disabled={saving}
+            className="btn-primary mt-5 w-full"
+          >
+            <Check size={16} weight="bold" />
+            {saving ? "Creating..." : "Confirm & create order"}
           </button>
         </div>
       )}
 
       {savedMsg && (
-        <p className="mt-3 rounded-xl bg-violet-tint p-3 text-sm text-primary">
-          {savedMsg}
-        </p>
+        <div className="neo-card flex items-center gap-2 bg-violet-tint p-4 text-sm font-bold text-primary">
+          <Check size={16} weight="bold" />
+          <span>{savedMsg}</span>
+        </div>
       )}
     </div>
   );

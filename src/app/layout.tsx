@@ -23,13 +23,32 @@ export const metadata: Metadata = {
     "AI-powered order management for Malaysian home-based food sellers. Own storefront, WhatsApp-ready orders, loyalty points and daily production summary.",
 };
 
+const themeInitScript = `
+(function() {
+  try {
+    var t = localStorage.getItem('jomorder_theme');
+    if (t === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      // default light unless user explicitly chose dark, matching TAPAU POS
+    }
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${jakarta.variable} ${playfair.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-full flex flex-col selection:bg-violet-200 selection:text-violet-950 dark:selection:bg-violet-900 dark:selection:text-violet-100">
+        {children}
+      </body>
     </html>
   );
 }

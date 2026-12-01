@@ -9,6 +9,10 @@ import {
   ClockClockwise,
   BellRinging,
   SquaresFour,
+  ArrowUpRight,
+  WarningCircle,
+  Storefront,
+  Basket,
 } from "@phosphor-icons/react/dist/ssr";
 
 export const instant = false;
@@ -72,18 +76,25 @@ export default async function DashboardHome() {
         chip="Analytics"
         title="Store Overview"
         subtitle={`${todayStr} · ${business.name}`}
-        icon={<SquaresFour weight="bold" />}
+        icon={<SquaresFour size={18} weight="bold" />}
         actions={
           !business.published ? (
             <Link
               href="/dashboard/settings"
-              className="btn-outline border-red-600 text-red-600"
+              className="btn-outline border-red-500 text-red-600 dark:border-red-500/50 dark:text-red-400"
             >
-              ⚠️ Publish your store
+              <WarningCircle size={16} weight="bold" />
+              Publish your store
             </Link>
           ) : (
-            <Link href={`/s/${business.slug}`} target="_blank" className="btn-outline">
-              🔗 View my store
+            <Link
+              href={`/s/${business.slug}`}
+              target="_blank"
+              className="btn-outline"
+            >
+              <Storefront size={16} weight="bold" />
+              View my store
+              <ArrowUpRight size={14} weight="bold" />
             </Link>
           )
         }
@@ -122,9 +133,14 @@ export default async function DashboardHome() {
 
       {productCount === 0 && (
         <div className="neo-card border-dashed p-8 text-center">
-          <p className="text-lg font-bold">Start by adding your products</p>
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-tint text-primary">
+            <Basket size={24} weight="bold" />
+          </span>
+          <p className="mt-3 text-lg font-bold text-ink">
+            Start by adding your products
+          </p>
           <p className="mt-1 text-sm text-muted">
-            Your menu is what customers will see in your store.
+            Your menu is what customers will see in your storefront.
           </p>
           <Link href="/dashboard/products" className="btn-primary mt-5">
             Add products
@@ -132,44 +148,55 @@ export default async function DashboardHome() {
         </div>
       )}
 
-      <div className="neo-card p-0">
-        <div className="flex items-center justify-between px-6 py-4">
+      <div className="neo-card overflow-hidden p-0">
+        <div className="flex items-center justify-between border-b-2 border-dashed border-line dark:border-[#242A3D] px-6 py-4">
           <div>
-            <h2 className="font-serif-display text-xl font-bold">Recent orders</h2>
+            <h2 className="font-serif-display text-xl font-bold text-ink">
+              Recent orders
+            </h2>
             <p className="mt-0.5 text-xs text-muted">
               Latest incoming orders across all dates
             </p>
           </div>
-          <Link href="/dashboard/orders" className="text-sm font-bold text-primary hover:underline">
-            View all ↗
+          <Link
+            href="/dashboard/orders"
+            className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-primary hover:underline"
+          >
+            View all
+            <ArrowUpRight size={14} weight="bold" />
           </Link>
         </div>
-        <div className="border-t border-line">
+        <div className="divide-y divide-line dark:divide-[#1E2333]">
           {recentOrders?.length === 0 && (
             <p className="p-8 text-center text-sm text-muted">
-              No orders yet. Share your store link to get your first order! 🎉
+              No orders yet. Share your store link to get your first order.
             </p>
           )}
           {recentOrders?.map((o) => (
             <Link
               key={o.id}
               href={`/dashboard/orders/${o.id}`}
-              className="flex items-center justify-between px-6 py-4 transition-colors hover:bg-violet-tint/50"
+              className="flex items-center justify-between px-6 py-4 transition-colors hover:bg-violet-tint/50 dark:hover:bg-[#1C2030]"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-tint text-primary">
                   <Receipt size={16} weight="bold" />
                 </span>
-                <div>
-                  <p className="text-sm font-bold">{o.order_number}</p>
-                  <p className="text-xs text-muted">
-                    {o.customer_name} · {o.pickup_date ?? "—"}
+                <div className="min-w-0">
+                  <p className="font-tabular text-sm font-bold text-ink">
+                    {o.order_number}
+                  </p>
+                  <p className="truncate text-xs text-muted">
+                    {o.customer_name} ·{" "}
+                    <span className="font-tabular">{o.pickup_date ?? "—"}</span>
                   </p>
                 </div>
               </div>
-              <div className="text-right">
-                <p className="font-tabular text-sm font-bold">{formatRM(o.total_amount)}</p>
-                <p className="text-xs capitalize text-muted">
+              <div className="shrink-0 text-right">
+                <p className="font-tabular text-sm font-extrabold text-ink">
+                  {formatRM(o.total_amount)}
+                </p>
+                <p className="text-[11px] font-semibold capitalize text-muted">
                   {o.status} · {o.payment_status}
                 </p>
               </div>

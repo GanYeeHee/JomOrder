@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Minus, Plus, X, ArrowRight } from "@phosphor-icons/react";
 import type { Business, CartItem } from "@/lib/types";
 import { formatRM } from "@/lib/utils";
+import { sounds } from "@/utils/audio";
 
 export function CartDrawer({
   business,
@@ -22,6 +23,7 @@ export function CartDrawer({
   const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
 
   const updateQty = (productId: string, delta: number) => {
+    sounds.playTap();
     const next = cart
       .map((i) =>
         i.productId === productId ? { ...i, quantity: i.quantity + delta } : i,
@@ -32,47 +34,85 @@ export function CartDrawer({
   };
 
   function goCheckout() {
-    // Persist cart so checkout page can read it
+    sounds.playTap();
     sessionStorage.setItem(cartKey, JSON.stringify(cart));
     router.push(`/s/${business.slug}/checkout`);
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative z-10 max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl border-t-2 border-ink bg-surface p-5 sm:rounded-3xl sm:border-2 sm:shadow-[4px_4px_0px_#18181b]">
-        <div className="flex items-center justify-between">
-          <h2 className="font-serif-display text-xl font-bold">Your order</h2>
-          <button onClick={onClose} className="btn-outline px-3 py-1.5 text-xs">
-            Close
+      <div
+        className="absolute inset-0 bg-black/50 backdrop-blur-xs"
+        onClick={onClose}
+      />
+      <div className="relative z-10 max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl border-t-2 border-line-dark dark:border-[#242A3D] bg-surface dark:bg-[#131622] p-6 sm:rounded-3xl sm:border-[1.5px] sm:shadow-[4px_4px_0px_#18181b] dark:sm:shadow-2xl">
+        <div className="flex items-center justify-between border-b border-line dark:border-[#242A3D] pb-4">
+          <h2 className="font-serif-display text-xl font-bold text-ink">
+            Your order
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close cart"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-line dark:border-[#283046] text-muted hover:text-ink cursor-pointer"
+          >
+            <X size={16} weight="bold" />
           </button>
         </div>
+
         <div className="mt-4 space-y-3">
           {cart.map((i) => (
             <div key={i.productId} className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{i.name}</p>
+                <p className="truncate text-sm font-bold text-ink">{i.name}</p>
                 <p className="font-tabular text-xs text-muted">
                   {formatRM(i.price)} / {i.unit}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
-                <button onClick={() => updateQty(i.productId, -1)} className="btn-outline h-11 w-11 p-0 text-lg">−</button>
-                <span className="font-tabular w-6 text-center text-sm font-bold">{i.quantity}</span>
-                <button onClick={() => updateQty(i.productId, 1)} className="btn-outline h-11 w-11 p-0 text-lg">+</button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => updateQty(i.productId, -1)}
+                  aria-label="Decrease quantity"
+                  className="btn-outline h-10 w-10 min-h-[40px] min-w-[40px] p-0"
+                >
+                  <Minus size={14} weight="bold" />
+                </button>
+                <span className="font-tabular w-7 text-center text-sm font-extrabold text-ink">
+                  {i.quantity}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => updateQty(i.productId, 1)}
+                  aria-label="Increase quantity"
+                  className="btn-outline h-10 w-10 min-h-[40px] min-w-[40px] p-0"
+                >
+                  <Plus size={14} weight="bold" />
+                </button>
               </div>
-              <span className="font-tabular w-16 text-right text-sm font-bold">
+              <span className="font-tabular w-18 text-right text-sm font-extrabold text-ink">
                 {formatRM(i.price * i.quantity)}
               </span>
             </div>
           ))}
         </div>
-        <div className="mt-5 flex items-center justify-between border-t-2 border-dashed border-ink pt-4">
-          <span className="font-bold">Total</span>
-          <span className="font-tabular text-2xl font-extrabold text-primary">{formatRM(total)}</span>
+
+        <div className="mt-5 flex items-center justify-between border-t-2 border-dashed border-line dark:border-[#242A3D] pt-4">
+          <span className="text-xs font-bold uppercase tracking-wider text-muted">
+            Total
+          </span>
+          <span className="font-tabular text-2xl font-extrabold text-primary">
+            {formatRM(total)}
+          </span>
         </div>
-        <button onClick={goCheckout} className="btn-primary mt-4 w-full py-4 text-base">
-          Checkout →
+
+        <button
+          type="button"
+          onClick={goCheckout}
+          className="btn-primary mt-5 w-full py-3.5 text-sm"
+        >
+          Proceed to Checkout
+          <ArrowRight size={16} weight="bold" />
         </button>
       </div>
     </div>

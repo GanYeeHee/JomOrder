@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { Basket, Plus, Tag } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import type { Product, Category } from "@/lib/types";
 import { ProductForm, ProductCard } from "./product-form";
+import { PageHeader } from "@/components/page-header";
+import { sounds } from "@/utils/audio";
 
 export function ProductsManager({
   businessId,
@@ -16,15 +19,25 @@ export function ProductsManager({
 }) {
   const [products, setProducts] = useState(initialProducts);
   const [categories, setCategories] = useState(initialCategories);
-  const [editing, setEditing] = useState<{ product: Product | null } | null>(null);
+  const [editing, setEditing] = useState<{ product: Product | null } | null>(
+    null,
+  );
   const [newCategory, setNewCategory] = useState("");
 
   const supabase = createClient();
 
   const refresh = useCallback(async () => {
     const [p, c] = await Promise.all([
-      supabase.from("products").select("*").eq("business_id", businessId).order("created_at"),
-      supabase.from("categories").select("*").eq("business_id", businessId).order("sort_order"),
+      supabase
+        .from("products")
+        .select("*")
+        .eq("business_id", businessId)
+        .order("created_at"),
+      supabase
+        .from("categories")
+        .select("*")
+        .eq("business_id", businessId)
+        .order("sort_order"),
     ]);
     setProducts(p.data ?? []);
     setCategories(c.data ?? []);
@@ -32,55 +45,88 @@ export function ProductsManager({
 
   async function addCategory() {
     if (!newCategory.trim()) return;
+    sounds.playTap();
     await supabase.from("categories").insert({
       business_id: businessId,
       name: newCategory.trim(),
       sort_order: categories.length,
     });
     setNewCategory("");
+    sounds.playCheckoutSuccess();
     refresh();
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Products</h1>
-        {!editing && (
-          <button className="btn-primary" onClick={() => setEditing({ product: null })}>
-            + Add product
-          </button>
-        )}
-      </div>
+    <div className="mx-auto max-w-5xl space-y-5">
+      <PageHeader
+        chip="Menu & Catalog"
+        title="Products"
+        subtitle={`${products.length} items · ${categories.length} categories`}
+        icon={<Basket size={18} weight="bold" />}
+        actions={
+          !editing && (
+            <button
+              type="button"
+              className="btn-primary text-xs"
+              onClick={() => {
+                sounds.playTap();
+                setEditing({ product: null });
+              }}
+            >
+              <Plus size={15} weight="bold" />
+              Add product
+            </button>
+          )
+        }
+      />
 
-      {/* Categories */}
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        {categories.map((c) => (
-          <span key={c.id} className="badge bg-violet-tint text-primary">
-            {c.name}
+      {/* Categories bar */}
+      <div className="neo-card flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-muted mr-1">
+            <Tag size={13} weight="bold" />
+            Categories
           </span>
-        ))}
-        <div className="flex items-center gap-1">
+          {categories.length === 0 && (
+            <span className="text-xs text-muted">None yet</span>
+          )}
+          {categories.map((c) => (
+            <span
+              key={c.id}
+              className="badge border border-primary/25 bg-violet-tint px-3 py-1 text-xs text-primary"
+            >
+              {c.name}
+            </span>
+          ))}
+        </div>
+        <div className="flex items-center gap-2">
           <input
-            className="input w-40 py-1.5 text-xs"
-            placeholder="New category"
+            className="input w-44 py-2 text-xs"
+            placeholder="New category..."
             value={newCategory}
             onChange={(e) => setNewCategory(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addCategory())}
+            onKeyDown={(e) =>
+              e.key === "Enter" && (e.preventDefault(), addCategory())
+            }
           />
-          <button onClick={addCategory} className="btn-outline px-2.5 py-1.5 text-xs">
+          <button
+            type="button"
+            onClick={addCategory}
+            className="btn-outline px-3.5 py-2 text-xs"
+          >
             Add
           </button>
         </div>
       </div>
 
-      {editing && (
-        <div className="card mt-4">
-          <h2 className="mb-4 font-semibold">
-            {editing.product ? "Edit product" : "New product"}
+      {editing && !editing.product && (
+        <div className="neo-card p-6">
+          <h2 className="font-serif-display mb-4 text-xl font-bold text-ink">
+            New product
           </h2>
           <ProductForm
             businessId={businessId}
-            product={editing.product}
+            product={null}
             categories={categories}
             onDone={() => {
               setEditing(null);
@@ -90,19 +136,29 @@ export function ProductsManager({
         </div>
       )}
 
-      <div className="mt-6 space-y-3">
+      <div className="space-y-3">
         {products.length === 0 && !editing && (
-          <div className="card text-center text-sm text-muted">
-            No products yet. Add your first product to open your menu 🎉
+          <div className="neo-card border-dashed p-10 text-center text-sm text-muted">
+            No products yet. Add your first product to open your menu.
           </div>
         )}
         {products.map((p) => (
           <div key={p.id}>
-            <ProductCard product={p} onEdit={() => setEditing({ product: p })} onChanged={refresh} />
+            <ProductCard
+              product={p}
+              onEdit={() => {
+                sounds.playTap();
+                setEditing({ product: p });
+              }}
+              onChanged={refresh}
+            />
             {editing?.product?.id === p.id && (
-              <div className="card mt-2">
+              <div className="neo-card mt-2 p-6">
+                <h2 className="font-serif-display mb-4 text-lg font-bold text-ink">
+                  Edit {p.name}
+                </h2>
                 <ProductForm
-            businessId={businessId}
+                  businessId={businessId}
                   product={editing.product}
                   categories={categories}
                   onDone={() => {
