@@ -1,7 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { Basket, PencilSimple, Trash } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import {
+  Basket,
+  PencilSimple,
+  Trash,
+  UploadSimple,
+  Eye,
+  EyeSlash,
+} from "@phosphor-icons/react";
 import type { Product, Category } from "@/lib/types";
 import { formatRM } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
@@ -14,11 +21,13 @@ export function ProductForm({
   businessId,
   categories,
   onDone,
+  onCancel,
 }: {
   product?: Product | null;
   businessId: string;
   categories: Category[];
   onDone: () => void;
+  onCancel?: () => void;
 }) {
   const [form, setForm] = useState({
     name: product?.name ?? "",
@@ -29,8 +38,18 @@ export function ProductForm({
     is_available: product?.is_available ?? true,
   });
   const [file, setFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(
+    product?.image_url ?? null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!file) return;
+    const objectUrl = URL.createObjectURL(file);
+    setPreviewUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
 
   async function uploadImage(productId: string): Promise<string | null> {
     if (!file) return null;
@@ -55,10 +74,10 @@ export function ProductForm({
     try {
       const values = {
         business_id: businessId,
-        name: form.name,
-        description: form.description || null,
+        name: form.name.trim(),
+        description: form.description.trim() || null,
         price: parseFloat(form.price),
-        unit: form.unit,
+        unit: form.unit.trim() || "pcs",
         category_id: form.category_id || null,
         is_available: form.is_available,
       };
@@ -114,8 +133,33 @@ export function ProductForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="flex items-center gap-4">
+        {previewUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={previewUrl}
+            alt="Preview"
+            className="h-16 w-16 shrink-0 rounded-xl border border-line-dark dark:border-[#283046] object-cover"
+          />
+        ) : (
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-line-dark/40 dark:border-[#283046] bg-violet-tint text-primary">
+            <Basket size={24} weight="bold" />
+          </div>
+        )}
+        <label className="btn-outline min-h-[38px] px-3.5 py-2 text-xs">
+          <UploadSimple size={14} weight="bold" />
+          {previewUrl ? "Change photo" : "Upload photo"}
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          />
+        </label>
+      </div>
+
       <div>
-        <label className="label">Name</label>
+        <label className="label">Product name</label>
         <input
           required
           className="input"
@@ -124,6 +168,7 @@ export function ProductForm({
           placeholder="Kuih Seri Muka"
         />
       </div>
+
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="label">Price (RM)</label>
@@ -144,10 +189,11 @@ export function ProductForm({
             className="input"
             value={form.unit}
             onChange={set("unit")}
-            placeholder="pcs"
+            placeholder="pcs / box / pack"
           />
         </div>
       </div>
+
       <div>
         <label className="label">Category</label>
         <select
@@ -155,7 +201,7 @@ export function ProductForm({
           value={form.category_id}
           onChange={set("category_id")}
         >
-          <option value="">— None —</option>
+          <option value="">— Uncategorized —</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -163,6 +209,7 @@ export function ProductForm({
           ))}
         </select>
       </div>
+
       <div>
         <label className="label">Description</label>
         <textarea
@@ -172,15 +219,7 @@ export function ProductForm({
           placeholder="Traditional pandan kuih"
         />
       </div>
-      <div>
-        <label className="label">Photo</label>
-        <input
-          type="file"
-          accept="image/*"
-          className="input"
-          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-        />
-      </div>
+
       <label className="flex items-center gap-2.5 text-sm font-semibold text-ink cursor-pointer">
         <input
           type="checkbox"
@@ -190,19 +229,29 @@ export function ProductForm({
             setForm((f) => ({ ...f, is_available: e.target.checked }))
           }
         />
-        Available for ordering
+        Available for ordering in storefront
       </label>
+
       {error && (
-        <p className="text-sm font-semibold text-red-600 dark:text-red-400">
+        <p className="text-xs font-semibold text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
-      <div className="flex gap-2.5 pt-1">
-        <button type="submit" disabled={loading} className="btn-primary flex-1">
-          {loading ? "Saving..." : product ? "Save changes" : "Add product"}
-        </button>
-        <button type="button" onClick={onDone} className="btn-outline">
+
+      <div className="flex items-center justify-end gap-2.5 pt-2">
+        <button
+          type="button"
+          onClick={onCancel ?? onDone}
+          className="btn-outline min-h-[40px] px-4 py-2 text-xs"
+        >
           Cancel
+        </button>
+        <button
+          type="submit"
+          disabled={loading}
+          className="btn-primary min-h-[40px] px-5 py-2 text-xs"
+        >
+          {loading ? "Saving..." : product ? "Save changes" : "Add product"}
         </button>
       </div>
     </form>
@@ -211,10 +260,12 @@ export function ProductForm({
 
 export function ProductCard({
   product,
+  categoryName,
   onEdit,
   onChanged,
 }: {
   product: Product;
+  categoryName?: string;
   onEdit: () => void;
   onChanged?: () => void;
 }) {
@@ -232,63 +283,91 @@ export function ProductCard({
     await supabase.from("products").delete().eq("id", product.id);
     onChanged?.();
   };
+
   return (
-    <div className="neo-card flex items-center gap-4 p-4">
-      {product.image_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={product.image_url}
-          alt={product.name}
-          className="h-16 w-16 shrink-0 rounded-2xl border border-line-dark dark:border-[#283046] object-cover"
-        />
-      ) : (
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-line-dark/20 dark:border-[#283046] bg-violet-tint text-primary">
-          <Basket size={24} weight="bold" />
+    <div className="neo-card flex flex-col justify-between gap-3 p-4">
+      <div className="flex items-start gap-3.5">
+        {product.image_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={product.image_url}
+            alt={product.name}
+            className="h-16 w-16 shrink-0 rounded-xl border border-line-dark dark:border-[#283046] object-cover"
+          />
+        ) : (
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-line-dark/15 dark:border-[#283046] bg-violet-tint text-primary">
+            <Basket size={24} weight="bold" />
+          </div>
+        )}
+
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <h3 className="truncate text-sm font-bold text-ink">
+              {product.name}
+            </h3>
+            <span
+              className={`badge border text-[10px] uppercase tracking-wider ${
+                product.is_available
+                  ? "border-emerald-300 bg-emerald-100 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                  : "border-red-300 bg-red-100 text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300"
+              }`}
+            >
+              {product.is_available ? "Available" : "Sold out"}
+            </span>
+          </div>
+          {categoryName && (
+            <span className="badge-soft mt-1 text-[10px]">{categoryName}</span>
+          )}
+          {product.description && (
+            <p className="mt-1 line-clamp-1 text-xs text-muted">
+              {product.description}
+            </p>
+          )}
         </div>
-      )}
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="truncate font-bold text-ink">{product.name}</h3>
-          <span
-            className={`badge border text-[10px] uppercase tracking-wider ${
-              product.is_available
-                ? "border-emerald-300 bg-emerald-100 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                : "border-red-300 bg-red-100 text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300"
-            }`}
-          >
-            {product.is_available ? "Available" : "Sold out"}
-          </span>
-        </div>
-        <p className="font-tabular mt-1 text-sm font-bold text-muted">
-          {formatRM(product.price)}{" "}
-          <span className="font-sans font-normal">/ {product.unit}</span>
-        </p>
       </div>
-      <div className="flex shrink-0 flex-col gap-1.5 sm:flex-row sm:items-center">
-        <button
-          type="button"
-          onClick={toggle}
-          className="btn-outline px-3 py-1.5 text-xs"
-        >
-          {product.is_available ? "Mark sold out" : "Mark available"}
-        </button>
-        <div className="flex gap-1.5">
+
+      <div className="flex items-center justify-between border-t border-dashed border-line dark:border-[#242A3D] pt-3">
+        <div>
+          <span className="font-tabular text-base font-extrabold text-primary">
+            {formatRM(product.price)}
+          </span>
+          <span className="text-xs text-muted"> / {product.unit}</span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={toggle}
+            title={product.is_available ? "Mark sold out" : "Mark available"}
+            className="btn-outline min-h-[34px] min-w-[34px] px-3 py-1 text-xs"
+          >
+            {product.is_available ? (
+              <>
+                <EyeSlash size={13} weight="bold" />
+                Sold out
+              </>
+            ) : (
+              <>
+                <Eye size={13} weight="bold" />
+                Restock
+              </>
+            )}
+          </button>
           <button
             type="button"
             onClick={onEdit}
             aria-label="Edit product"
-            className="btn-outline px-3 py-1.5 text-xs"
+            className="btn-outline min-h-[34px] min-w-[34px] px-2.5 py-1 text-xs"
           >
-            <PencilSimple size={14} weight="bold" />
-            Edit
+            <PencilSimple size={13} weight="bold" />
           </button>
           <button
             type="button"
             onClick={remove}
             aria-label="Delete product"
-            className="btn-outline px-3 py-1.5 text-xs text-red-600 dark:text-red-400"
+            className="btn-outline min-h-[34px] min-w-[34px] px-2.5 py-1 text-xs text-red-600 dark:text-red-400"
           >
-            <Trash size={14} weight="bold" />
+            <Trash size={13} weight="bold" />
           </button>
         </div>
       </div>
