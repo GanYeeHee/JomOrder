@@ -9,6 +9,9 @@ import {
   QrCode,
   Copy,
   Check,
+  UploadSimple,
+  Lock,
+  Receipt,
 } from "@phosphor-icons/react";
 import type { Business, Order, OrderItem } from "@/lib/types";
 import { formatRM, buildWhatsAppLink, buildOrderSummary } from "@/lib/utils";
@@ -24,6 +27,11 @@ export function OrderConfirmation({
   business: Business;
 }) {
   const [copiedAcc, setCopiedAcc] = useState(false);
+  const [receiptUrl, setReceiptUrl] = useState<string | null>(
+    order.payment_receipt_url ?? null,
+  );
+  const [uploading, setUploading] = useState(false);
+  const [uploadErr, setUploadErr] = useState<string | null>(null);
 
   const summary = buildOrderSummary({
     storeName: business.name,
@@ -54,6 +62,36 @@ export function OrderConfirmation({
     await navigator.clipboard.writeText(business.bank_account_no);
     setCopiedAcc(true);
     setTimeout(() => setCopiedAcc(false), 2000);
+  };
+
+  const handleReceiptUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    sounds.playTap();
+    setUploading(true);
+    setUploadErr(null);
+
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch(`/api/orders/${order.id}/receipt`, {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error ?? "Upload failed");
+      }
+      setReceiptUrl(data.receiptUrl);
+      sounds.playCheckoutSuccess();
+    } catch (err: unknown) {
+      sounds.playWarning();
+      setUploadErr(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
@@ -133,85 +171,190 @@ export function OrderConfirmation({
           </div>
         </div>
 
-        {/* DuitNow QR / Bank Transfer Card */}
-        {hasPaymentInfo && (
-          <div className="card-warm space-y-3 p-5 text-center">
-            <div className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
-              <QrCode size={16} weight="bold" />
-              <span>Scan &amp; Pay ({formatRM(order.total_amount)})</span>
-            </div>
-            {business.qr_url && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={business.qr_url}
-                alt="DuitNow QR Code"
-                className="mx-auto h-52 w-52 rounded-2xl border-[1.5px] border-line-dark dark:border-[#283046] bg-white object-contain p-2 shadow-[2.5px_2.5px_0px_#1a1a1a] dark:shadow-none"
-              />
-            )}
-            {business.bank_account_no && (
-              <div className="card-soft flex items-center justify-between gap-2 p-3 text-left">
-                <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
-                    {business.bank_name || "Bank Transfer"}
-                  </p>
-                  <p className="font-tabular text-sm font-extrabold text-ink">
-                    {business.bank_account_no}
-                  </p>
-                  {business.bank_account_name && (
-                    <p className="truncate text-xs text-muted">
-                      {business.bank_account_name}
-                    </p>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={copyAccount}
-                  className="btn-outline min-h-[34px] shrink-0 px-3 py-1 text-xs"
-                >
-                  {copiedAcc ? (
-                    <>
-                      <Check
-                        size={13}
-                        weight="bold"
-                        className="text-emerald-500"
-                      />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={13} weight="bold" />
-                      Copy
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
-            <p className="text-[11px] text-muted">
-              After paying, tap below to send your order &amp; payment receipt
-              to WhatsApp.
-            </p>
+        {/* Step 1: DuitNow QR / Bank Transfer + Required Receipt Upload */}
+        <div className="card-warm space-y-4 p-5 text-center">
+          <div className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+            <QrCode size={16} weight="bold" />
+            <span>Step 1 · Pay &amp; Upload Receipt *</span>
           </div>
-        )}
 
-        {/* Prominent Final Step: Send Order to Seller on WhatsApp */}
-        <div className="neo-card border-2 border-emerald-600 dark:border-emerald-500/60 bg-emerald-50/70 dark:bg-emerald-950/30 p-5 text-center space-y-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
-            Final Step · Confirm With Seller
-          </span>
-          <a
-            href={waLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => sounds.playTap()}
-            className="btn-whatsapp w-full py-4 text-base shadow-[3px_3px_0px_#18181b]"
+          {hasPaymentInfo && (
+            <>
+              {business.qr_url && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={business.qr_url}
+                  alt="DuitNow QR Code"
+                  className="mx-auto h-48 w-48 rounded-2xl border-[1.5px] border-line-dark dark:border-[#283046] bg-white object-contain p-2 shadow-[2.5px_2.5px_0px_#1a1a1a] dark:shadow-none"
+                />
+              )}
+              {business.bank_account_no && (
+                <div className="card-soft flex items-center justify-between gap-2 p-3 text-left">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
+                      {business.bank_name || "Bank Transfer"}
+                    </p>
+                    <p className="font-tabular text-sm font-extrabold text-ink">
+                      {business.bank_account_no}
+                    </p>
+                    {business.bank_account_name && (
+                      <p className="truncate text-xs text-muted">
+                        {business.bank_account_name}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={copyAccount}
+                    className="btn-outline min-h-[34px] shrink-0 px-3 py-1 text-xs"
+                  >
+                    {copiedAcc ? (
+                      <>
+                        <Check
+                          size={13}
+                          weight="bold"
+                          className="text-emerald-500"
+                        />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={13} weight="bold" />
+                        Copy
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* Required Receipt Upload Box */}
+          <div className="border-t border-dashed border-line dark:border-[#242A3D] pt-4 text-left">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ink">
+                <Receipt size={15} weight="bold" className="text-primary" />
+                Payment Receipt <span className="text-red-500">*</span>
+              </span>
+              {receiptUrl && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle size={13} weight="fill" />
+                  Uploaded
+                </span>
+              )}
+            </div>
+
+            {receiptUrl ? (
+              <div className="card-soft flex items-center justify-between gap-3 p-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={receiptUrl}
+                    alt="Uploaded payment receipt"
+                    className="h-14 w-14 shrink-0 rounded-xl border border-line-dark/20 object-cover"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-ink">
+                      Receipt attached
+                    </p>
+                    <p className="text-[11px] text-muted">
+                      Seller can view this directly in dashboard.
+                    </p>
+                  </div>
+                </div>
+                <label className="btn-outline min-h-[34px] shrink-0 px-3 py-1 text-xs cursor-pointer">
+                  Change
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={uploading}
+                    onChange={handleReceiptUpload}
+                  />
+                </label>
+              </div>
+            ) : (
+              <label className="card-soft flex cursor-pointer flex-col items-center justify-center border-dashed p-5 text-center hover:border-primary transition-colors">
+                <UploadSimple
+                  size={22}
+                  weight="bold"
+                  className="text-primary"
+                />
+                <span className="mt-1.5 text-xs font-bold text-ink">
+                  {uploading
+                    ? "Uploading receipt..."
+                    : "Tap to upload payment receipt"}
+                </span>
+                <span className="mt-0.5 text-[11px] text-muted">
+                  Required to proceed to the next step (JPG / PNG)
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  disabled={uploading}
+                  onChange={handleReceiptUpload}
+                />
+              </label>
+            )}
+
+            {uploadErr && (
+              <p className="mt-2 text-xs font-semibold text-red-600 dark:text-red-400">
+                {uploadErr}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Step 2: Gated WhatsApp Confirmation Button */}
+        <div
+          className={`neo-card p-5 text-center space-y-3 transition-opacity ${
+            receiptUrl
+              ? "border-2 border-emerald-600 dark:border-emerald-500/60 bg-emerald-50/70 dark:bg-emerald-950/30"
+              : "opacity-75"
+          }`}
+        >
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider ${
+              receiptUrl
+                ? "bg-emerald-600 text-white"
+                : "bg-surface-soft dark:bg-[#1C2030] text-muted"
+            }`}
           >
-            <WhatsappLogo size={20} weight="fill" />
-            Send Order to Seller via WhatsApp
-          </a>
+            {receiptUrl ? (
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+            ) : (
+              <Lock size={11} weight="bold" />
+            )}
+            Step 2 · Confirm With Seller
+          </span>
+
+          {receiptUrl ? (
+            <a
+              href={waLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => sounds.playTap()}
+              className="btn-whatsapp w-full py-4 text-base shadow-[3px_3px_0px_#18181b]"
+            >
+              <WhatsappLogo size={20} weight="fill" />
+              Send Order to Seller via WhatsApp
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="btn-whatsapp w-full py-4 text-base opacity-50 cursor-not-allowed"
+            >
+              <Lock size={18} weight="bold" />
+              Upload Receipt Above to Continue
+            </button>
+          )}
+
           <p className="text-xs font-medium text-muted">
-            Tap above to send your formatted order slip (and attach your
-            payment receipt if you just paid).
+            {receiptUrl
+              ? "Tap above to notify the seller on WhatsApp with your formatted order slip."
+              : "Please upload your payment receipt in Step 1 before proceeding."}
           </p>
         </div>
 

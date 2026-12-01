@@ -134,6 +134,11 @@ export function OrdersList({
                         paid
                       </span>
                     )}
+                    {o.payment_receipt_url && (
+                      <span className="badge border border-sky-300 bg-sky-100 text-[10px] uppercase tracking-wider text-sky-700 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
+                        Receipt
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1 truncate text-xs text-muted">
                     {o.customer_name} ·{" "}
@@ -174,6 +179,11 @@ export function OrdersList({
                     ) : (
                       <span className="badge border border-emerald-300 bg-emerald-100 text-[10px] uppercase tracking-wider text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                         paid
+                      </span>
+                    )}
+                    {o.payment_receipt_url && (
+                      <span className="badge border border-sky-300 bg-sky-100 text-[10px] uppercase tracking-wider text-sky-700 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
+                        Receipt
                       </span>
                     )}
                   </div>

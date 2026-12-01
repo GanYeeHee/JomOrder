@@ -10,6 +10,7 @@ import {
   Gift,
   Note,
   CheckCircle,
+  ArrowSquareOut,
 } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderItem } from "@/lib/types";
@@ -251,6 +252,45 @@ export function OrderDetail({
               both <strong className="text-ink">Paid</strong> and{" "}
               <strong className="text-ink">Completed</strong>.
             </p>
+          </div>
+
+          {/* Payment Receipt Preview */}
+          <div className="card-soft space-y-3 p-5">
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
+                Payment Receipt
+              </p>
+              {order.payment_receipt_url && (
+                <a
+                  href={order.payment_receipt_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline"
+                >
+                  Full size
+                  <ArrowSquareOut size={12} weight="bold" />
+                </a>
+              )}
+            </div>
+            {order.payment_receipt_url ? (
+              <a
+                href={order.payment_receipt_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block overflow-hidden rounded-xl border border-line dark:border-[#283046]"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={order.payment_receipt_url}
+                  alt="Customer payment receipt"
+                  className="max-h-64 w-full bg-white object-contain"
+                />
+              </a>
+            ) : (
+              <p className="text-xs text-muted">
+                No payment receipt uploaded yet.
+              </p>
+            )}
           </div>
         </div>
       </div>

@@ -75,6 +75,7 @@ export type Order = {
   total_amount: number;
   points_redeemed?: number;
   discount_amount?: number;
+  payment_receipt_url?: string | null;
   status: "pending" | "confirmed" | "preparing" | "ready" | "completed" | "cancelled";
   payment_status: "unpaid" | "paid";
   points_earned: number;

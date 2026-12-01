@@ -104,6 +104,7 @@ create table public.orders (
   total_amount numeric not null default 0 check (total_amount >= 0),
   points_redeemed int not null default 0,
   discount_amount numeric not null default 0,
+  payment_receipt_url text,
   status order_status not null default 'pending',
   payment_status payment_status not null default 'unpaid',
   points_earned int not null default 0,
