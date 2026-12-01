@@ -25,6 +25,21 @@ export type Category = {
   sort_order: number;
 };
 
+export type ProductOptionChoice = {
+  id: string;
+  name: string;
+  priceModifier: number;
+  isDefault?: boolean;
+};
+
+export type ProductOptionGroup = {
+  id: string;
+  name: string;
+  type: "radio" | "checkbox";
+  required: boolean;
+  choices: ProductOptionChoice[];
+};
+
 export type Product = {
   id: string;
   business_id: string;
@@ -35,6 +50,7 @@ export type Product = {
   unit: string;
   image_url: string | null;
   is_available: boolean;
+  option_groups?: ProductOptionGroup[] | null;
 };
 
 export type Order = {
@@ -73,11 +89,22 @@ export type CustomerMember = {
   points_balance: number;
 };
 
+export type SelectedProductOption = {
+  groupId: string;
+  groupName: string;
+  choiceId: string;
+  choiceName: string;
+  priceModifier: number;
+};
+
 export type CartItem = {
+  cartKey: string;
   productId: string;
   name: string;
+  basePrice: number;
   price: number;
   unit: string;
   quantity: number;
   imageUrl?: string | null;
+  selectedOptions?: SelectedProductOption[];
 };

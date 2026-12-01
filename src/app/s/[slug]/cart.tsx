@@ -22,11 +22,11 @@ export function CartDrawer({
   const router = useRouter();
   const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
 
-  const updateQty = (productId: string, delta: number) => {
+  const updateQty = (itemCartKey: string, delta: number) => {
     sounds.playTap();
     const next = cart
       .map((i) =>
-        i.productId === productId ? { ...i, quantity: i.quantity + delta } : i,
+        i.cartKey === itemCartKey ? { ...i, quantity: i.quantity + delta } : i,
       )
       .filter((i) => i.quantity > 0);
     setCart(next);
@@ -62,9 +62,14 @@ export function CartDrawer({
 
         <div className="mt-4 space-y-3">
           {cart.map((i) => (
-            <div key={i.productId} className="flex items-center gap-3">
+            <div key={i.cartKey} className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold text-ink">{i.name}</p>
+                {i.selectedOptions && i.selectedOptions.length > 0 && (
+                  <p className="mt-0.5 truncate text-[11px] text-primary">
+                    {i.selectedOptions.map((o) => o.choiceName).join(" · ")}
+                  </p>
+                )}
                 <p className="font-tabular text-xs text-muted">
                   {formatRM(i.price)} / {i.unit}
                 </p>
@@ -72,7 +77,7 @@ export function CartDrawer({
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => updateQty(i.productId, -1)}
+                  onClick={() => updateQty(i.cartKey, -1)}
                   aria-label="Decrease quantity"
                   className="btn-outline h-10 w-10 min-h-[40px] min-w-[40px] p-0"
                 >
@@ -83,7 +88,7 @@ export function CartDrawer({
                 </span>
                 <button
                   type="button"
-                  onClick={() => updateQty(i.productId, 1)}
+                  onClick={() => updateQty(i.cartKey, 1)}
                   aria-label="Increase quantity"
                   className="btn-outline h-10 w-10 min-h-[40px] min-w-[40px] p-0"
                 >

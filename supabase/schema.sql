@@ -56,6 +56,7 @@ create table public.products (
   unit text not null default 'pcs',
   image_url text,
   is_available boolean not null default true,
+  option_groups jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now()
 );
 

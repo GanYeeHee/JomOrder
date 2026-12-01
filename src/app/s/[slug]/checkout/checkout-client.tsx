@@ -3,18 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShoppingCart, ArrowLeft, ArrowRight } from "@phosphor-icons/react";
-import type { Business } from "@/lib/types";
+import type { Business, CartItem } from "@/lib/types";
 import { formatRM } from "@/lib/utils";
 import { PageHeader } from "@/components/page-header";
 import { sounds } from "@/utils/audio";
-
-type CartItem = {
-  productId: string;
-  name: string;
-  price: number;
-  unit: string;
-  quantity: number;
-};
 
 export function CheckoutClient({
   business,
@@ -59,6 +51,8 @@ export function CheckoutClient({
         items: cart.map((i) => ({
           productId: i.productId,
           quantity: i.quantity,
+          selectedOptionIds:
+            i.selectedOptions?.map((o) => o.choiceId) ?? [],
         })),
         customerName: form.name,
         customerPhone: form.phone,
@@ -141,13 +135,20 @@ export function CheckoutClient({
           <div className="divide-y divide-line dark:divide-[#1E2333] px-6">
             {cart.map((i) => (
               <div
-                key={i.productId}
+                key={i.cartKey ?? i.productId}
                 className="flex items-center justify-between py-3 text-sm"
               >
-                <span className="font-medium text-ink">
-                  {i.name}{" "}
-                  <span className="font-tabular text-muted">× {i.quantity}</span>
-                </span>
+                <div className="min-w-0 pr-3">
+                  <span className="font-medium text-ink">
+                    {i.name}{" "}
+                    <span className="font-tabular text-muted">× {i.quantity}</span>
+                  </span>
+                  {i.selectedOptions && i.selectedOptions.length > 0 && (
+                    <p className="text-[11px] text-primary">
+                      {i.selectedOptions.map((o) => o.choiceName).join(" · ")}
+                    </p>
+                  )}
+                </div>
                 <span className="font-tabular font-bold text-ink">
                   {formatRM(i.price * i.quantity)}
                 </span>

@@ -12,8 +12,17 @@ import {
   WhatsappLogo,
   Clock,
   Bag,
+  X,
+  Check,
+  SlidersHorizontal,
 } from "@phosphor-icons/react";
-import type { Business, Product, Category, CartItem } from "@/lib/types";
+import type {
+  Business,
+  Product,
+  Category,
+  CartItem,
+  SelectedProductOption,
+} from "@/lib/types";
 import { formatRM, buildWhatsAppLink } from "@/lib/utils";
 import { CartDrawer } from "./cart";
 import {
@@ -36,36 +45,107 @@ export function StorefrontClient({
   const [activeCat, setActiveCat] = useState<string | null>(null);
   const [search, setSearch] = useState("");
 
+  // Option Picker Modal state
+  const [optionModalProduct, setOptionModalProduct] = useState<Product | null>(
+    null,
+  );
+  const [selectedMap, setSelectedMap] = useState<Record<string, string[]>>({});
+
   const cartKey = `jomorder_cart_${business.slug}`;
 
-  const addToCart = (p: Product) => {
+  const addItemToCart = (
+    p: Product,
+    selectedOptions: SelectedProductOption[] = [],
+  ) => {
     sounds.playTap();
+    const optKey = selectedOptions
+      .map((o) => o.choiceId)
+      .sort()
+      .join("|");
+    const itemKey = optKey ? `${p.id}__${optKey}` : p.id;
+    const modSum = selectedOptions.reduce(
+      (s, o) => s + Number(o.priceModifier || 0),
+      0,
+    );
+    const unitPrice = Number((Number(p.price) + modSum).toFixed(2));
+
     setCart((c) => {
-      const found = c.find((i) => i.productId === p.id);
+      const found = c.find((i) => i.cartKey === itemKey);
       if (found)
         return c.map((i) =>
-          i.productId === p.id ? { ...i, quantity: i.quantity + 1 } : i,
+          i.cartKey === itemKey ? { ...i, quantity: i.quantity + 1 } : i,
         );
       return [
         ...c,
         {
+          cartKey: itemKey,
           productId: p.id,
           name: p.name,
-          price: p.price,
+          basePrice: Number(p.price),
+          price: unitPrice,
           unit: p.unit,
           quantity: 1,
           imageUrl: p.image_url,
+          selectedOptions,
         },
       ];
     });
   };
 
-  const updateItemQty = (productId: string, delta: number) => {
+  const handleProductAddClick = (p: Product) => {
+    const groups = Array.isArray(p.option_groups) ? p.option_groups : [];
+    if (groups.length === 0) {
+      addItemToCart(p, []);
+      return;
+    }
+
+    sounds.playTap();
+    const defaults: Record<string, string[]> = {};
+    for (const g of groups) {
+      if (g.type === "radio") {
+        const def =
+          g.choices.find((c) => c.isDefault) ??
+          (g.required ? g.choices[0] : undefined);
+        defaults[g.id] = def ? [def.id] : [];
+      } else {
+        defaults[g.id] = g.choices.filter((c) => c.isDefault).map((c) => c.id);
+      }
+    }
+    setSelectedMap(defaults);
+    setOptionModalProduct(p);
+  };
+
+  const confirmOptionModal = () => {
+    if (!optionModalProduct) return;
+    const groups = Array.isArray(optionModalProduct.option_groups)
+      ? optionModalProduct.option_groups
+      : [];
+    const chosen: SelectedProductOption[] = [];
+    for (const g of groups) {
+      const ids = selectedMap[g.id] ?? [];
+      for (const id of ids) {
+        const ch = g.choices.find((c) => c.id === id);
+        if (ch) {
+          chosen.push({
+            groupId: g.id,
+            groupName: g.name,
+            choiceId: ch.id,
+            choiceName: ch.name,
+            priceModifier: Number(ch.priceModifier || 0),
+          });
+        }
+      }
+    }
+    addItemToCart(optionModalProduct, chosen);
+    setOptionModalProduct(null);
+  };
+
+  const updateItemQty = (itemCartKey: string, delta: number) => {
     sounds.playTap();
     setCart((c) =>
       c
         .map((i) =>
-          i.productId === productId ? { ...i, quantity: i.quantity + delta } : i,
+          i.cartKey === itemCartKey ? { ...i, quantity: i.quantity + delta } : i,
         )
         .filter((i) => i.quantity > 0),
     );
@@ -73,7 +153,9 @@ export function StorefrontClient({
 
   const qtyByProduct = useMemo(() => {
     const map = new Map<string, number>();
-    for (const i of cart) map.set(i.productId, i.quantity);
+    for (const i of cart) {
+      map.set(i.productId, (map.get(i.productId) ?? 0) + i.quantity);
+    }
     return map;
   }, [cart]);
 
@@ -105,6 +187,21 @@ export function StorefrontClient({
     .join("")
     .slice(0, 2)
     .toUpperCase();
+
+  const modalPrice = useMemo(() => {
+    if (!optionModalProduct) return 0;
+    const groups = Array.isArray(optionModalProduct.option_groups)
+      ? optionModalProduct.option_groups
+      : [];
+    let extra = 0;
+    for (const g of groups) {
+      for (const id of selectedMap[g.id] ?? []) {
+        const ch = g.choices.find((c) => c.id === id);
+        if (ch) extra += Number(ch.priceModifier || 0);
+      }
+    }
+    return Number(optionModalProduct.price) + extra;
+  }, [optionModalProduct, selectedMap]);
 
   return (
     <main className="flex-1 pb-28">
@@ -282,6 +379,8 @@ export function StorefrontClient({
         )}
         {visible.map((p) => {
           const inCartQty = qtyByProduct.get(p.id) ?? 0;
+          const hasOptions =
+            Array.isArray(p.option_groups) && p.option_groups.length > 0;
           return (
             <div
               key={p.id}
@@ -301,9 +400,17 @@ export function StorefrontClient({
               )}
 
               <div className="flex min-w-0 flex-1 flex-col">
-                <h3 className="text-sm font-bold leading-snug text-ink">
-                  {p.name}
-                </h3>
+                <div className="flex items-start justify-between gap-1">
+                  <h3 className="text-sm font-bold leading-snug text-ink">
+                    {p.name}
+                  </h3>
+                  {hasOptions && (
+                    <span className="badge-soft shrink-0 text-[10px]">
+                      <SlidersHorizontal size={10} weight="bold" />
+                      Options
+                    </span>
+                  )}
+                </div>
                 {p.description && (
                   <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
                     {p.description}
@@ -321,7 +428,7 @@ export function StorefrontClient({
                     </span>
                   </div>
 
-                  {inCartQty > 0 ? (
+                  {!hasOptions && inCartQty > 0 ? (
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
@@ -346,11 +453,15 @@ export function StorefrontClient({
                   ) : (
                     <button
                       type="button"
-                      onClick={() => addToCart(p)}
+                      onClick={() => handleProductAddClick(p)}
                       className="btn-primary min-h-[36px] min-w-[36px] px-3.5 py-1.5 text-xs"
                     >
                       <Plus size={13} weight="bold" />
-                      Add
+                      {hasOptions && inCartQty > 0
+                        ? `Add (${inCartQty})`
+                        : hasOptions
+                          ? "Select"
+                          : "Add"}
                     </button>
                   )}
                 </div>
@@ -359,6 +470,107 @@ export function StorefrontClient({
           );
         })}
       </section>
+
+      {/* Product Option Picker Modal (POS-style 甜度/冰量/加料) */}
+      {optionModalProduct && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setOptionModalProduct(null)}
+          />
+          <div className="neo-card relative z-10 flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl p-0 sm:rounded-2xl">
+            <div className="flex items-center justify-between border-b border-line dark:border-[#242A3D] px-6 py-4">
+              <div>
+                <h2 className="font-serif-display text-lg font-bold text-ink">
+                  {optionModalProduct.name}
+                </h2>
+                <p className="font-tabular text-xs font-semibold text-primary">
+                  Base {formatRM(optionModalProduct.price)} /{" "}
+                  {optionModalProduct.unit}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOptionModalProduct(null)}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-line dark:border-[#283046] text-muted hover:text-ink cursor-pointer"
+              >
+                <X size={16} weight="bold" />
+              </button>
+            </div>
+
+            <div className="space-y-4 overflow-y-auto p-6">
+              {(optionModalProduct.option_groups ?? []).map((g) => {
+                const chosenIds = selectedMap[g.id] ?? [];
+                return (
+                  <div key={g.id} className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-bold uppercase tracking-wider text-ink">
+                        {g.name}
+                      </p>
+                      <span className="badge-soft text-[10px]">
+                        {g.type === "radio" ? "Pick 1" : "Multi-select"}
+                        {g.required ? " · Required" : ""}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {g.choices.map((ch) => {
+                        const active = chosenIds.includes(ch.id);
+                        return (
+                          <button
+                            key={ch.id}
+                            type="button"
+                            onClick={() => {
+                              sounds.playTap();
+                              setSelectedMap((prev) => {
+                                const cur = prev[g.id] ?? [];
+                                if (g.type === "radio") {
+                                  return { ...prev, [g.id]: [ch.id] };
+                                }
+                                return {
+                                  ...prev,
+                                  [g.id]: cur.includes(ch.id)
+                                    ? cur.filter((x) => x !== ch.id)
+                                    : [...cur, ch.id],
+                                };
+                              });
+                            }}
+                            className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-bold transition-all cursor-pointer ${
+                              active
+                                ? "nav-active"
+                                : "card-soft hover:border-primary/50"
+                            }`}
+                          >
+                            <span className="truncate">{ch.name}</span>
+                            {Number(ch.priceModifier) > 0 && (
+                              <span className="font-tabular shrink-0 text-[11px] text-primary">
+                                +{formatRM(ch.priceModifier)}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="border-t border-line dark:border-[#242A3D] bg-surface-soft/50 dark:bg-[#161A26] px-6 py-4">
+              <button
+                type="button"
+                onClick={confirmOptionModal}
+                className="btn-primary w-full justify-between px-5 py-3 text-sm"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Check size={15} weight="bold" />
+                  Add to Order
+                </span>
+                <span className="font-tabular">{formatRM(modalPrice)}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Floating Cart Bar */}
       {count > 0 && !cartOpen && (

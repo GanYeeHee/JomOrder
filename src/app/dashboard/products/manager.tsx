@@ -11,11 +11,13 @@ import {
   Trash,
   X,
   Check,
+  FileXls,
 } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import type { Product, Category } from "@/lib/types";
 import { ProductForm, ProductCard } from "./product-form";
 import { MenuTemplateModal } from "./menu-template-modal";
+import { ExcelBulkImportModal } from "./excel-import-modal";
 import { PageHeader } from "@/components/page-header";
 import { sounds } from "@/utils/audio";
 
@@ -46,6 +48,7 @@ export function ProductsManager({
     product: Product | null;
   }>({ open: false, product: null });
   const [isTemplateOpen, setIsTemplateOpen] = useState(false);
+  const [isExcelOpen, setIsExcelOpen] = useState(false);
 
   // Category Modal
   const [catModal, setCatModal] = useState<{
@@ -188,6 +191,17 @@ export function ProductsManager({
         icon={<Basket size={18} weight="bold" />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playTap();
+                setIsExcelOpen(true);
+              }}
+              className="btn-outline min-h-[40px] px-4 py-2 text-xs"
+            >
+              <FileXls size={14} weight="bold" className="text-emerald-600 dark:text-emerald-400" />
+              Import Excel
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -583,6 +597,15 @@ export function ProductsManager({
           existingCategories={categories}
           onImported={refresh}
           onClose={() => setIsTemplateOpen(false)}
+        />
+      )}
+
+      {isExcelOpen && (
+        <ExcelBulkImportModal
+          businessId={businessId}
+          existingCategories={categories}
+          onImported={refresh}
+          onClose={() => setIsExcelOpen(false)}
         />
       )}
     </div>

@@ -2,9 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/middleware";
 import { createClient } from "@/lib/supabase/server";
 
+import type { ProductOptionGroup } from "@/lib/types";
+
 type Body = {
   slug: string;
-  items: { productId: string; quantity: number }[];
+  items: { productId: string; quantity: number; selectedOptionIds?: string[] }[];
   customerName: string;
   customerPhone: string;
   orderType: "pickup" | "delivery";
@@ -34,14 +36,14 @@ export async function POST(request: NextRequest) {
   }
 
   // Validate items server-side: fetch real prices, never trust client amounts
-  const productIds = body.items.map((i) => i.productId);
+  const uniqueProductIds = Array.from(new Set(body.items.map((i) => i.productId)));
   const { data: products } = await admin
     .from("products")
-    .select("id, name, price, unit, is_available")
-    .in("id", productIds)
+    .select("id, name, price, unit, is_available, option_groups")
+    .in("id", uniqueProductIds)
     .eq("business_id", business.id);
 
-  if (!products || products.length !== body.items.length) {
+  if (!products || products.length !== uniqueProductIds.length) {
     return NextResponse.json({ error: "Some items are no longer available" }, { status: 400 });
   }
 
@@ -51,12 +53,33 @@ export async function POST(request: NextRequest) {
       throw new Error(`"${p.name}" is sold out`);
     }
     const qty = Math.max(1, Math.floor(i.quantity));
+
+    const groups = Array.isArray(p.option_groups)
+      ? (p.option_groups as ProductOptionGroup[])
+      : [];
+    const chosenIds = new Set(i.selectedOptionIds ?? []);
+    const chosenNames: string[] = [];
+    let optionExtra = 0;
+
+    for (const g of groups) {
+      for (const ch of g.choices) {
+        if (chosenIds.has(ch.id)) {
+          chosenNames.push(ch.name);
+          optionExtra += Number(ch.priceModifier || 0);
+        }
+      }
+    }
+
+    const unitPrice = Number((Number(p.price) + optionExtra).toFixed(2));
+    const displayName =
+      chosenNames.length > 0 ? `${p.name} (${chosenNames.join(", ")})` : p.name;
+
     return {
       product_id: p.id,
-      product_name: p.name,
-      unit_price: p.price,
+      product_name: displayName,
+      unit_price: unitPrice,
       quantity: qty,
-      line_total: Number((p.price * qty).toFixed(2)),
+      line_total: Number((unitPrice * qty).toFixed(2)),
     };
   });
   const total = Number(orderItems.reduce((s, i) => s + i.line_total, 0).toFixed(2));
