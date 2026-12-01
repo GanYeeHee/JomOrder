@@ -62,7 +62,7 @@ function SignupForm() {
     <main className="flex flex-1 items-center justify-center px-6 py-16">
       <div className="card w-full max-w-md">
         <h1 className="text-2xl font-bold">Create your account</h1>
-        <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-primary-soft p-1">
+        <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-violet-tint p-1">
           {(
             [
               ["merchant", "🏪 I'm a seller"],

@@ -10,7 +10,7 @@ const STATUS_COLORS: Record<string, string> = {
   confirmed: "bg-blue-100 text-blue-800",
   preparing: "bg-purple-100 text-purple-800",
   ready: "bg-green-100 text-green-800",
-  completed: "bg-primary-soft text-primary",
+  completed: "bg-violet-tint text-primary",
   cancelled: "bg-red-100 text-red-700",
 };
 
@@ -27,7 +27,7 @@ export function OrdersList({ orders }: { orders: Order[] }) {
             key={f}
             onClick={() => setFilter(f)}
             className={`badge px-3 py-1.5 capitalize ${
-              filter === f ? "bg-primary text-white" : "bg-primary-soft text-primary"
+              filter === f ? "bg-primary text-white" : "bg-violet-tint text-primary"
             }`}
           >
             {f}
@@ -42,7 +42,7 @@ export function OrdersList({ orders }: { orders: Order[] }) {
           <Link
             key={o.id}
             href={`/dashboard/orders/${o.id}`}
-            className="flex items-center justify-between p-4 hover:bg-primary-soft/50"
+            className="flex items-center justify-between p-4 hover:bg-violet-tint/50"
           >
             <div className="min-w-0">
               <div className="flex items-center gap-2">

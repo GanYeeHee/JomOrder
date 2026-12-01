@@ -236,7 +236,7 @@ export function AIParserClient({ products }: { products: Product[] }) {
       )}
 
       {savedMsg && (
-        <p className="mt-3 rounded-xl bg-primary-soft p-3 text-sm text-primary">
+        <p className="mt-3 rounded-xl bg-violet-tint p-3 text-sm text-primary">
           {savedMsg}
         </p>
       )}

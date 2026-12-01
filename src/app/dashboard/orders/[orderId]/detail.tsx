@@ -61,7 +61,7 @@ export function OrderDetail({ order }: { order: OrderWithItems }) {
           </div>
         </div>
         {order.notes && (
-          <p className="mt-3 rounded-xl bg-primary-soft p-3 text-sm">
+          <p className="mt-3 rounded-xl bg-violet-tint p-3 text-sm">
             📝 {order.notes}
           </p>
         )}

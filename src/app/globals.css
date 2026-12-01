@@ -1,54 +1,177 @@
 @import "tailwindcss";
 
+/* ============================================================
+   JomOrder Design System
+   Warm Editorial Minimalist × Neo-Brutalist
+   暖调极简编辑风 + 轻新粗野主义
+   ============================================================ */
+
 :root {
-  --bg: #fdfbf6;          /* warm ivory */
-  --surface: #ffffff;
-  --ink: #1f2a22;
-  --muted: #6b7268;
-  --primary: #1e4634;     /* deep forest green */
-  --primary-soft: #e8f1ea;
-  --accent: #a8c686;      /* soft sage */
-  --border: #e8e4d8;
+  /* Light mode: warm cream × electric violet × charcoal outline */
+  --background: #f6f4ee;        /* warm cream paper base */
+  --surface: #ffffff;           /* card surface */
+  --surface-soft: #efece4;      /* soft secondary containers */
+  --primary: #7047eb;           /* electric violet */
+  --primary-hover: #5f35df;
+  --primary-active: #4f28ce;
+  --accent: #8c6aff;            /* bright violet */
+  --violet-tint: #ede8f5;       /* violet tint background */
+  --foreground: #18181b;        /* deep charcoal — text & hard borders */
+  --muted: #6b6864;             /* secondary text */
+  --border-dark: #18181b;       /* hard 1.5px card outlines */
+  --border-subtle: #e2dfd7;     /* weak dividers */
+  --shadow-offset: 2.5px 2.5px 0px #18181b;
+  --shadow-offset-lg: 4px 4px 0px #18181b;
 }
 
 @theme inline {
-  --color-bg: var(--bg);
+  --color-background: var(--background);
   --color-surface: var(--surface);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
+  --color-surface-soft: var(--surface-soft);
   --color-primary: var(--primary);
-  --color-primary-soft: var(--primary-soft);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
   --color-accent: var(--accent);
-  --color-line: var(--border);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-violet-tint: var(--violet-tint);
+  --color-ink: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line-dark: var(--border-dark);
+  --color-line: var(--border-subtle);
+  --font-sans: var(--font-jakarta), "Noto Sans SC", "PingFang SC", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-playfair), "Noto Serif SC", ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 body {
-  background: var(--bg);
-  color: var(--ink);
+  background: var(--background);
+  color: var(--foreground);
+  font-feature-settings: "tnum" off;
 }
 
+/* Display serif for hero/headings */
+.font-serif-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Tabular monospace numerals for prices, counts, timestamps */
+.font-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Touch targets (UX rule: ≥44px, ≥8px gaps) ---------- */
+.touch-target-min {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* ---------- Neo-brutalist cards ---------- */
+.neo-card {
+  border-radius: 20px;
+  border: 1.5px solid var(--border-dark);
+  box-shadow: var(--shadow-offset);
+  background: var(--surface);
+}
+.neo-card-interactive {
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.neo-card-interactive:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3.5px 3.5px 0px var(--border-dark);
+}
+.neo-card-interactive:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1px 1px 0px var(--border-dark);
+}
+
+/* ---------- Buttons ---------- */
 .btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed;
 }
+/* Primary CTA: pill + violet diffuse shadow */
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-primary text-white hover:opacity-90;
+  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed text-white;
+  background: var(--primary);
+  box-shadow: 0 4px 14px rgba(112, 71, 235, 0.35);
 }
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+.btn-primary:active {
+  background: var(--primary-active);
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 0 1px 4px rgba(112, 71, 235, 0.3);
+}
+/* Outline: charcoal border + offset shadow, physical press */
 .btn-outline {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed border border-line bg-surface hover:bg-primary-soft;
+  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed text-ink;
+  background: var(--surface);
+  border: 1.5px solid var(--border-dark);
+  box-shadow: var(--shadow-offset);
 }
+.btn-outline:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3.5px 3.5px 0px var(--border-dark);
+}
+.btn-outline:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1px 1px 0px var(--border-dark);
+}
+/* WhatsApp stays recognizable green but with brutalist edge */
 .btn-whatsapp {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-[#25D366] text-white hover:opacity-90;
+  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed text-white;
+  background: #22c55e;
+  border: 1.5px solid var(--border-dark);
+  box-shadow: var(--shadow-offset);
 }
+.btn-whatsapp:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3.5px 3.5px 0px var(--border-dark);
+}
+.btn-whatsapp:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1px 1px 0px var(--border-dark);
+}
+
+/* ---------- Cards / inputs / badges ---------- */
 .card {
-  @apply rounded-2xl border border-line bg-surface p-5 shadow-sm;
+  border-radius: 20px;
+  border: 1.5px solid var(--border-dark);
+  box-shadow: var(--shadow-offset);
+  background: var(--surface);
+  padding: 1.25rem;
 }
 .input {
-  @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-primary;
+  @apply w-full rounded-2xl px-4 py-3 text-sm outline-none transition-colors;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border-subtle);
+}
+.input:focus {
+  border-color: var(--primary);
+  background: var(--surface);
 }
 .label {
-  @apply mb-1.5 block text-sm font-medium text-ink;
+  @apply mb-1.5 block text-sm font-semibold;
 }
 .badge {
-  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+}
+.badge-outline {
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  border: 1.5px solid var(--border-dark);
+  background: var(--violet-tint);
+}
+
+/* Sidebar active state: violet tint + charcoal border + offset shadow */
+.nav-active {
+  background: var(--violet-tint);
+  border: 2px solid var(--border-dark);
+  box-shadow: var(--shadow-offset);
+  border-radius: 14px;
+}
+
+/* WhatsApp brand link */
+.text-whatsapp {
+  color: #16a34a;
 }

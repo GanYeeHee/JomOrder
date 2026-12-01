@@ -178,12 +178,12 @@ export function ProductCard({
         // eslint-disable-next-line @next/next/no-img-element
         <img src={product.image_url} alt={product.name} className="h-16 w-16 shrink-0 rounded-xl object-cover" />
       ) : (
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-2xl">🍽️</div>
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-violet-tint text-2xl">🍽️</div>
       )}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <h3 className="truncate font-semibold">{product.name}</h3>
-          <span className={`badge ${product.is_available ? "bg-primary-soft text-primary" : "bg-red-100 text-red-700"}`}>
+          <span className={`badge ${product.is_available ? "bg-violet-tint text-primary" : "bg-red-100 text-red-700"}`}>
             {product.is_available ? "Available" : "Sold out"}
           </span>
         </div>

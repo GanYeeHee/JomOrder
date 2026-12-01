@@ -56,14 +56,14 @@ export function StorefrontClient({
   return (
     <main className="flex-1 pb-24">
       {/* Store header */}
-      <header className="bg-primary text-white">
+      <header className="border-b-2 border-ink bg-violet-tint">
         <div className="mx-auto max-w-3xl px-6 py-10 text-center">
-          <p className="text-xs font-medium uppercase tracking-wide text-white/60">
+          <p className="badge-outline mx-auto inline-flex px-3 py-1 text-xs font-bold uppercase tracking-wide">
             Powered by JomOrder
           </p>
-          <h1 className="mt-2 text-3xl font-bold">{business.name}</h1>
+          <h1 className="font-serif-display mt-3 text-4xl font-bold">{business.name}</h1>
           {business.description && (
-            <p className="mx-auto mt-2 max-w-md text-sm text-white/80">
+            <p className="mx-auto mt-2 max-w-md text-sm text-muted">
               {business.description}
             </p>
           )}
@@ -72,11 +72,13 @@ export function StorefrontClient({
 
       {/* Category filter */}
       {categories.length > 0 && (
-        <div className="mx-auto flex max-w-3xl gap-2 overflow-x-auto px-4 py-4">
+        <div className="mx-auto flex max-w-3xl gap-3 overflow-x-auto px-4 py-4">
           <button
             onClick={() => setActiveCat(null)}
-            className={`badge px-3 py-1.5 ${
-              activeCat === null ? "bg-primary text-white" : "bg-primary-soft text-primary"
+            className={`badge touch-target-min px-4 ${
+              activeCat === null
+                ? "border-2 border-ink bg-primary text-white shadow-[2.5px_2.5px_0px_#18181b]"
+                : "border-2 border-ink bg-surface text-ink"
             }`}
           >
             All
@@ -85,8 +87,10 @@ export function StorefrontClient({
             <button
               key={c.id}
               onClick={() => setActiveCat(c.id)}
-              className={`badge shrink-0 px-3 py-1.5 ${
-                activeCat === c.id ? "bg-primary text-white" : "bg-primary-soft text-primary"
+              className={`badge touch-target-min shrink-0 px-4 ${
+                activeCat === c.id
+                  ? "border-2 border-ink bg-primary text-white shadow-[2.5px_2.5px_0px_#18181b]"
+                  : "border-2 border-ink bg-surface text-ink"
               }`}
             >
               {c.name}
@@ -96,33 +100,33 @@ export function StorefrontClient({
       )}
 
       {/* Product grid */}
-      <div className="mx-auto grid max-w-3xl gap-3 px-4 sm:grid-cols-2">
+      <div className="mx-auto grid max-w-3xl gap-4 px-4 sm:grid-cols-2">
         {visible.length === 0 && (
           <p className="py-12 text-center text-sm text-muted">
             Menu coming soon 🍽️
           </p>
         )}
         {visible.map((p) => (
-          <div key={p.id} className="card flex gap-4">
+          <div key={p.id} className="neo-card neo-card-interactive flex gap-4 p-4">
             {p.image_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.image_url} alt={p.name} className="h-20 w-20 shrink-0 rounded-xl object-cover" />
+              <img src={p.image_url} alt={p.name} className="h-20 w-20 shrink-0 rounded-2xl border-2 border-ink object-cover" />
             ) : (
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-3xl">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-2 border-ink bg-violet-tint text-3xl">
                 🍽️
               </div>
             )}
             <div className="flex min-w-0 flex-1 flex-col">
-              <h3 className="font-semibold leading-tight">{p.name}</h3>
+              <h3 className="font-bold leading-tight">{p.name}</h3>
               {p.description && (
                 <p className="mt-0.5 line-clamp-2 text-xs text-muted">{p.description}</p>
               )}
               <div className="mt-auto flex items-center justify-between pt-2">
-                <span className="font-bold text-primary">
+                <span className="font-tabular text-lg font-bold text-primary">
                   {formatRM(p.price)}
                   <span className="text-xs font-normal text-muted"> /{p.unit}</span>
                 </span>
-                <button onClick={() => addToCart(p)} className="btn-primary px-3 py-1.5 text-xs">
+                <button onClick={() => addToCart(p)} className="btn-primary touch-target-min px-4 py-2 text-xs">
                   + Add
                 </button>
               </div>
@@ -133,13 +137,13 @@ export function StorefrontClient({
 
       {/* Floating cart bar */}
       {count > 0 && !cartOpen && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface p-3 shadow-lg">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-surface p-3">
           <button
             onClick={() => setCartOpen(true)}
-            className="btn-primary mx-auto flex w-full max-w-3xl justify-between px-5"
+            className="btn-primary mx-auto flex w-full max-w-3xl touch-target-min justify-between px-6 py-3.5"
           >
-            <span>🛒 {count} item{count > 1 ? "s" : ""}</span>
-            <span>View cart · {formatRM(total)}</span>
+            <span className="font-tabular">🛒 {count} item{count > 1 ? "s" : ""}</span>
+            <span className="font-tabular">View cart · {formatRM(total)}</span>
           </button>
         </div>
       )}

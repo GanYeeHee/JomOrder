@@ -53,7 +53,7 @@ export default async function CustomersPage() {
                 <p className="text-sm font-semibold">
                   {c.name}
                   {c.user_id && (
-                    <span className="badge ml-2 bg-primary-soft text-primary">
+                    <span className="badge ml-2 bg-violet-tint text-primary">
                       member
                     </span>
                   )}
@@ -61,7 +61,7 @@ export default async function CustomersPage() {
                 <p className="text-xs text-muted">{c.whatsapp_phone}</p>
               </div>
               {points !== undefined && (
-                <span className="badge bg-primary-soft text-primary">
+                <span className="badge bg-violet-tint text-primary">
                   🎁 {points} pts
                 </span>
               )}

@@ -81,7 +81,7 @@ export default async function AccountPage() {
             <Link
               key={o.id}
               href={`/s/${o.store!.slug}/order/${o.id}`}
-              className="flex items-center justify-between p-4 hover:bg-primary-soft/50"
+              className="flex items-center justify-between p-4 hover:bg-violet-tint/50"
             >
               <div>
                 <p className="text-sm font-semibold">

@@ -28,8 +28,8 @@ export default function Home() {
     <main className="flex-1">
       {/* Nav */}
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <Link href="/" className="text-xl font-bold tracking-tight text-primary">
-          Jom<span className="text-accent">Order</span>
+        <Link href="/" className="text-xl font-extrabold tracking-tight text-ink">
+          Jom<span className="text-primary">Order</span>
         </Link>
         <div className="flex items-center gap-3">
           <Link href="/login" className="btn-outline">
@@ -43,43 +43,47 @@ export default function Home() {
 
       {/* Hero */}
       <section className="mx-auto max-w-6xl px-6 pb-16 pt-10 text-center md:pt-20">
-        <p className="mb-3 inline-block rounded-full bg-primary-soft px-4 py-1 text-sm font-medium text-primary">
+        <p className="badge-outline mx-auto mb-5 inline-flex px-4 py-1.5 text-sm">
           For Malaysian home-based food sellers 🇲🇾
         </p>
-        <h1 className="mx-auto max-w-3xl text-4xl font-bold leading-tight tracking-tight md:text-6xl">
+        <h1 className="font-serif-display mx-auto max-w-3xl text-5xl font-bold leading-tight md:text-7xl">
           Your home food business,{" "}
           <span className="text-primary">organised.</span>
         </h1>
-        <p className="mx-auto mt-5 max-w-xl text-lg text-muted">
+        <p className="mx-auto mt-6 max-w-xl text-lg text-muted">
           Stop chasing orders across WhatsApp chats. JomOrder gives you your own
           online store, tidy orders, and a daily production list — in minutes.
         </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/signup?role=merchant" className="btn-primary px-6 py-3 text-base">
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+          <Link href="/signup?role=merchant" className="btn-primary touch-target-min px-8 text-base">
             Open your store — free
           </Link>
-          <Link href="/signup?role=customer" className="btn-outline px-6 py-3 text-base">
+          <Link href="/signup?role=customer" className="btn-outline px-8 text-base">
             I&apos;m here to order
           </Link>
         </div>
       </section>
 
       {/* Features */}
-      <section className="mx-auto grid max-w-6xl gap-4 px-6 pb-20 md:grid-cols-2">
+      <section className="mx-auto grid max-w-6xl gap-5 px-6 pb-20 md:grid-cols-2">
         {features.map((f) => (
-          <div key={f.title} className="card">
-            <div className="text-3xl">{f.icon}</div>
-            <h3 className="mt-3 text-lg font-semibold">{f.title}</h3>
+          <div key={f.title} className="neo-card neo-card-interactive p-6">
+            <div className="badge-outline flex h-14 w-14 items-center justify-center rounded-2xl text-3xl">
+              {f.icon}
+            </div>
+            <h3 className="mt-4 text-lg font-bold">{f.title}</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted">{f.desc}</p>
           </div>
         ))}
       </section>
 
       {/* How it works */}
-      <section className="bg-primary-soft/60 py-16">
+      <section className="border-y-2 border-ink bg-violet-tint py-16">
         <div className="mx-auto max-w-6xl px-6">
-          <h2 className="text-center text-3xl font-bold">How it works</h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-4">
+          <h2 className="font-serif-display text-center text-4xl font-bold">
+            How it works
+          </h2>
+          <div className="mt-12 grid gap-8 md:grid-cols-4">
             {[
               ["1", "Register & create your store", "Add your business name, WhatsApp number and branding."],
               ["2", "Add your products", "Kuih, cakes, catering — with photos and prices."],
@@ -87,18 +91,18 @@ export default function Home() {
               ["4", "Manage orders & production", "Confirm orders, track payments, see today's production list."],
             ].map(([n, t, d]) => (
               <div key={n} className="text-center">
-                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-primary text-lg font-bold text-white">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-ink bg-primary text-lg font-extrabold text-white shadow-[2.5px_2.5px_0px_#18181b]">
                   {n}
                 </div>
-                <h3 className="mt-3 font-semibold">{t}</h3>
-                <p className="mt-1 text-sm text-muted">{d}</p>
+                <h3 className="mt-4 font-bold">{t}</h3>
+                <p className="mt-1.5 text-sm text-muted">{d}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-line py-8 text-center text-sm text-muted">
+      <footer className="py-8 text-center text-sm text-muted">
         JomOrder — Built with ❤️ for home-based food businesses
       </footer>
     </main>

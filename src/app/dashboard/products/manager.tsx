@@ -55,7 +55,7 @@ export function ProductsManager({
       {/* Categories */}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {categories.map((c) => (
-          <span key={c.id} className="badge bg-primary-soft text-primary">
+          <span key={c.id} className="badge bg-violet-tint text-primary">
             {c.name}
           </span>
         ))}

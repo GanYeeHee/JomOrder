@@ -41,21 +41,21 @@ export default async function DashboardLayout({
   return (
     <div className="flex min-h-screen flex-1 flex-col md:flex-row">
       {/* Sidebar */}
-      <aside className="flex flex-col border-b border-line bg-surface md:w-60 md:border-b-0 md:border-r">
+      <aside className="flex flex-col border-b-2 border-ink bg-surface md:w-64 md:border-b-0 md:border-r-2">
         <div className="px-5 py-4">
-          <Link href="/" className="text-lg font-bold text-primary">
-            Jom<span className="text-accent">Order</span>
+          <Link href="/" className="text-lg font-extrabold tracking-tight text-ink">
+            Jom<span className="text-primary">Order</span>
           </Link>
-          <p className="mt-1 truncate text-sm text-muted">
+          <p className="font-tabular mt-1 truncate text-sm text-muted">
             {business?.name ?? "Set up your store"}
           </p>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible">
+        <nav className="flex gap-2 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible">
           {nav.map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-primary-soft"
+              className="flex shrink-0 items-center gap-2 rounded-[14px] border-2 border-transparent px-3 py-2 text-sm font-semibold text-ink hover:border-ink hover:bg-violet-tint"
             >
               <span>{n.icon}</span> {n.label}
             </Link>
@@ -75,7 +75,7 @@ export default async function DashboardLayout({
         </div>
       </aside>
 
-      <main className="flex-1 bg-bg px-4 py-6 md:px-8">{children}</main>
+      <main className="flex-1 bg-background px-4 py-6 md:px-8">{children}</main>
     </div>
   );
 }
