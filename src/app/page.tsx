@@ -40,7 +40,7 @@ export default function Home() {
   return (
     <main className="flex-1">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-line dark:border-[#202538] bg-surface/90 dark:bg-[#0E1118]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-line dark:border-[#202538] bg-surface dark:bg-[#0E1118]">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl border-[1.5px] border-line-dark dark:border-[#283046] bg-violet-tint text-primary shadow-[2px_2px_0px_#18181b] dark:shadow-none">

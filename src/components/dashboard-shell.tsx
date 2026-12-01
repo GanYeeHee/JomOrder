@@ -72,6 +72,11 @@ export function DashboardShell({
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
 
   useEffect(() => {
     try {
@@ -95,8 +100,9 @@ export function DashboardShell({
     });
   };
 
+  const activePath = pendingHref ?? pathname;
   const isActive = (href: string, exact?: boolean) =>
-    exact ? pathname === href : pathname.startsWith(href);
+    exact ? activePath === href : activePath.startsWith(href);
 
   const handleSignOut = async () => {
     sounds.playTap();
@@ -115,8 +121,8 @@ export function DashboardShell({
 
   return (
     <div className="flex min-h-screen flex-1 flex-col bg-background">
-      {/* Top Header (TAPAU POS style) */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line dark:border-[#202538] bg-surface/95 dark:bg-[#0E1118]/95 px-3 py-2.5 backdrop-blur-md sm:px-6 select-none">
+      {/* Top Header (TAPAU POS style — solid surface for 0ms paint latency) */}
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line dark:border-[#202538] bg-surface dark:bg-[#0E1118] px-3 py-2.5 sm:px-6 select-none">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <button
             type="button"
@@ -222,9 +228,12 @@ export function DashboardShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => sounds.playTap()}
+                  onClick={() => {
+                    sounds.playTap();
+                    setPendingHref(item.href);
+                  }}
                   title={collapsed ? item.label : undefined}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-[transform,box-shadow,background-color,border-color,color] ${
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${
                     collapsed ? "justify-center px-0" : ""
                   } ${
                     active
@@ -255,9 +264,12 @@ export function DashboardShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => sounds.playTap()}
+                  onClick={() => {
+                    sounds.playTap();
+                    setPendingHref(item.href);
+                  }}
                   title={collapsed ? item.label : undefined}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-[transform,box-shadow,background-color,border-color,color] ${
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${
                     collapsed ? "justify-center px-0" : ""
                   } ${
                     active
@@ -303,7 +315,7 @@ export function DashboardShell({
       {/* Mobile Bottom Navigation Bar (TAPAU POS style) */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 flex h-14 items-center justify-around border-t border-line dark:border-[#202538] bg-surface/95 dark:bg-[#0E1118]/95 backdrop-blur-md pb-safe shadow-[0_-2px_10px_rgba(0,0,0,0.06)] select-none"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 flex h-14 items-center justify-around border-t border-line dark:border-[#202538] bg-surface dark:bg-[#0E1118] pb-safe shadow-[0_-2px_10px_rgba(0,0,0,0.06)] select-none"
       >
         {MOBILE_TABS.map((tab) => {
           const Icon = tab.icon;
@@ -312,8 +324,11 @@ export function DashboardShell({
             <Link
               key={tab.href}
               href={tab.href}
-              onClick={() => sounds.playTap()}
-              className={`relative flex flex-1 flex-col items-center justify-center h-full py-1 transition-[transform,box-shadow,background-color,border-color,color] ${
+              onClick={() => {
+                sounds.playTap();
+                setPendingHref(tab.href);
+              }}
+              className={`relative flex flex-1 flex-col items-center justify-center h-full py-1 ${
                 active ? "text-primary font-extrabold" : "text-muted font-medium"
               }`}
             >
