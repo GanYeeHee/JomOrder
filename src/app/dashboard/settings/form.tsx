@@ -11,6 +11,7 @@ import {
   Trash,
   Storefront,
   Gift,
+  QrCode,
 } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import type { Business } from "@/lib/types";
@@ -28,17 +29,25 @@ export function SettingsForm({ business }: { business: Business }) {
     points_rate: String(business.points_rate ?? 1),
     redeem_points_per_rm: String(business.redeem_points_per_rm ?? 20),
     min_redeem_points: String(business.min_redeem_points ?? 20),
+    bank_name: business.bank_name ?? "",
+    bank_account_no: business.bank_account_no ?? "",
+    bank_account_name: business.bank_account_name ?? "",
   });
 
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [qrFile, setQrFile] = useState<File | null>(null);
   const [logoUrl, setLogoUrl] = useState<string | null>(business.logo_url);
   const [coverUrl, setCoverUrl] = useState<string | null>(business.cover_url);
+  const [qrUrl, setQrUrl] = useState<string | null>(business.qr_url ?? null);
   const [logoPreview, setLogoPreview] = useState<string | null>(
     business.logo_url,
   );
   const [coverPreview, setCoverPreview] = useState<string | null>(
     business.cover_url,
+  );
+  const [qrPreview, setQrPreview] = useState<string | null>(
+    business.qr_url ?? null,
   );
 
   const [saved, setSaved] = useState(false);
@@ -63,9 +72,16 @@ export function SettingsForm({ business }: { business: Business }) {
     return () => URL.revokeObjectURL(url);
   }, [coverFile]);
 
+  useEffect(() => {
+    if (!qrFile) return;
+    const url = URL.createObjectURL(qrFile);
+    setQrPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [qrFile]);
+
   async function uploadAsset(
     file: File,
-    kind: "logo" | "cover",
+    kind: "logo" | "cover" | "qr",
   ): Promise<string> {
     const {
       data: { user },
@@ -90,6 +106,7 @@ export function SettingsForm({ business }: { business: Business }) {
     try {
       let nextLogo = logoUrl;
       let nextCover = coverUrl;
+      let nextQr = qrUrl;
 
       if (logoFile) {
         nextLogo = await uploadAsset(logoFile, "logo");
@@ -100,6 +117,11 @@ export function SettingsForm({ business }: { business: Business }) {
         nextCover = await uploadAsset(coverFile, "cover");
         setCoverUrl(nextCover);
         setCoverFile(null);
+      }
+      if (qrFile) {
+        nextQr = await uploadAsset(qrFile, "qr");
+        setQrUrl(nextQr);
+        setQrFile(null);
       }
 
       const { error: dbErr } = await supabase
@@ -120,6 +142,10 @@ export function SettingsForm({ business }: { business: Business }) {
           ),
           logo_url: nextLogo,
           cover_url: nextCover,
+          qr_url: nextQr,
+          bank_name: form.bank_name.trim() || null,
+          bank_account_no: form.bank_account_no.trim() || null,
+          bank_account_name: form.bank_account_name.trim() || null,
         })
         .eq("id", business.id);
 
@@ -303,6 +329,84 @@ export function SettingsForm({ business }: { business: Business }) {
                   }}
                 />
               </label>
+            </div>
+          </div>
+
+          {/* DuitNow QR Upload */}
+          <div className="border-t border-dashed border-line dark:border-[#242A3D] pt-5">
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className="label mb-0">DuitNow QR Code</label>
+              {qrPreview && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playTap();
+                    setQrFile(null);
+                    setQrUrl(null);
+                    setQrPreview(null);
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 hover:underline cursor-pointer"
+                >
+                  <Trash size={12} weight="bold" />
+                  Remove
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-4">
+              {qrPreview ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={qrPreview}
+                  alt="DuitNow QR"
+                  className="h-20 w-20 shrink-0 rounded-2xl border-[1.5px] border-line-dark dark:border-[#283046] bg-white object-contain p-1 shadow-[2px_2px_0px_#1a1a1a] dark:shadow-none"
+                />
+              ) : (
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-dashed border-line-dark/40 dark:border-[#283046] bg-violet-tint text-primary">
+                  <QrCode size={28} weight="bold" />
+                </div>
+              )}
+              <label className="btn-outline min-h-[40px] px-4 py-2 text-xs">
+                <UploadSimple size={14} weight="bold" />
+                {qrPreview ? "Change QR" : "Upload DuitNow QR"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) {
+                      sounds.playTap();
+                      setQrFile(f);
+                    }
+                  }}
+                />
+              </label>
+            </div>
+            <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+              <input
+                className="input py-2 text-xs"
+                value={form.bank_name}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, bank_name: e.target.value }))
+                }
+                placeholder="Bank (e.g. Maybank / CIMB)"
+              />
+              <input
+                className="input font-tabular py-2 text-xs"
+                value={form.bank_account_no}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, bank_account_no: e.target.value }))
+                }
+                placeholder="Account Number"
+              />
+              <input
+                className="input py-2 text-xs sm:col-span-2"
+                value={form.bank_account_name}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, bank_account_name: e.target.value }))
+                }
+                placeholder="Account Holder Name"
+              />
             </div>
           </div>
         </div>

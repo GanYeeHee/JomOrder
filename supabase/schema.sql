@@ -31,6 +31,10 @@ create table public.businesses (
   whatsapp_phone text not null, -- where customers send the order summary
   logo_url text,
   cover_url text,
+  qr_url text,
+  bank_name text,
+  bank_account_no text,
+  bank_account_name text,
   published boolean not null default false,
   points_rate numeric not null default 1.0, -- points earned per RM1 spent
   redeem_points_per_rm int not null default 20, -- 20 pts = RM 1 off (0 = disabled)
@@ -184,20 +188,22 @@ end $$;
 create trigger trg_orders_number before insert on public.orders
   for each row execute function public.set_order_number();
 
--- Award loyalty points when an order from a registered customer is marked paid.
--- Idempotent per order: skip if a transaction for this order already exists.
+-- Award loyalty points ONLY when an order from a registered customer is both completed and paid.
+-- Idempotent per order: skip if points_earned > 0.
 create or replace function public.award_points_on_paid()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare
-  v_rate numeric;
   v_points int;
-  v_business numeric;
+  v_rate numeric;
 begin
-  if new.payment_status = 'paid' and old.payment_status is distinct from 'paid'
-     and new.user_id is not null then
+  if new.status = 'completed'
+     and new.payment_status = 'paid'
+     and (old.status is distinct from 'completed' or old.payment_status is distinct from 'paid')
+     and new.user_id is not null
+     and coalesce(old.points_earned, 0) = 0 then
 
-    select points_rate into v_business from public.businesses where id = new.business_id;
-    v_points := floor(new.total_amount * coalesce(v_business, 1))::int;
+    select points_rate into v_rate from public.businesses where id = new.business_id;
+    v_points := floor(new.total_amount * coalesce(v_rate, 1))::int;
 
     if v_points > 0 then
       insert into public.point_transactions (business_id, user_id, order_id, points, note)
@@ -207,7 +213,6 @@ begin
       set points_balance = points_balance + v_points
       where business_id = new.business_id and user_id = new.user_id;
 
-      update public.orders set points_earned = v_points where id = new.id;
       new.points_earned := v_points;
     end if;
   end if;

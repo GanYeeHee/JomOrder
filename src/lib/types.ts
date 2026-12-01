@@ -14,6 +14,10 @@ export type Business = {
   whatsapp_phone: string;
   logo_url: string | null;
   cover_url: string | null;
+  qr_url?: string | null;
+  bank_name?: string | null;
+  bank_account_no?: string | null;
+  bank_account_name?: string | null;
   published: boolean;
   points_rate: number;
   redeem_points_per_rm?: number;

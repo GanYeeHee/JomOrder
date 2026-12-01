@@ -247,8 +247,9 @@ export function OrderDetail({
               })}
             </div>
             <p className="text-[11px] text-muted">
-              Marking as paid awards loyalty points to registered customers
-              automatically.
+              Loyalty points are awarded automatically once the order is marked
+              both <strong className="text-ink">Paid</strong> and{" "}
+              <strong className="text-ink">Completed</strong>.
             </p>
           </div>
         </div>
