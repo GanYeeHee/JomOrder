@@ -16,8 +16,6 @@ import {
   Basket,
 } from "@phosphor-icons/react/dist/ssr";
 
-export const instant = false;
-
 export default async function DashboardHome() {
   await connection();
   const supabase = await createClient();

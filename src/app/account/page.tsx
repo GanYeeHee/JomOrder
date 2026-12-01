@@ -7,7 +7,7 @@ import { CustomerSignOut } from "./signout";
 import { PageHeader } from "@/components/page-header";
 import { ThemeToggleButton, SoundToggleButton } from "@/components/theme-sound-controls";
 
-export const instant = false;
+export const instant = false; // auth shell: blocking render is correct here
 
 export default async function AccountPage() {
   const supabase = await createClient();

@@ -1,5 +1,3 @@
-export const instant = false;
-
 import { redirect } from "next/navigation";
 import { Users, Gift, UserCheck } from "@phosphor-icons/react/dist/ssr";
 import { createClient } from "@/lib/supabase/server";

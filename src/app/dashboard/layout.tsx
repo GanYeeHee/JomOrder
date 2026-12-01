@@ -1,8 +1,8 @@
-export const instant = false;
-
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardShell } from "@/components/dashboard-shell";
+
+export const instant = false; // auth shell: blocking render is correct here
 
 export default async function DashboardLayout({
   children,

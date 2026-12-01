@@ -1,5 +1,3 @@
-export const instant = false;
-
 import { redirect } from "next/navigation";
 import { CookingPot, Package, Receipt } from "@phosphor-icons/react/dist/ssr";
 import { connection } from "next/server";
