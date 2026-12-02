@@ -21,18 +21,18 @@ export function AuthShell({
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(circle at 20% 25%, rgba(249, 115, 22, 0.25), transparent 52%), radial-gradient(circle at 80% 75%, rgba(251, 146, 60, 0.14), transparent 50%)",
+              "radial-gradient(circle at 20% 25%, rgba(109, 90, 230, 0.28), transparent 52%), radial-gradient(circle at 80% 75%, rgba(157, 139, 248, 0.16), transparent 50%)",
           }}
         />
 
         {/* Top brand mark */}
         <div className="relative z-10 flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-[#FB923C]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-[#9D8BF8]">
               <Storefront size={20} weight="bold" />
             </span>
             <span className="text-xl font-bold tracking-tight text-white">
-              Jom<span className="text-[#FB923C]">Order</span>
+              Jom<span className="text-[#9D8BF8]">Order</span>
             </span>
           </Link>
           <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/80">
@@ -42,8 +42,8 @@ export function AuthShell({
 
         {/* Bottom-left editorial quote */}
         <div className="relative z-10 max-w-lg">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-orange-200">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-[#FB923C]" />
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-violet-200">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-[#9D8BF8]" />
             <span>{chip}</span>
           </div>
           <h2 className="font-serif-display text-4xl font-medium leading-tight tracking-tight text-white xl:text-5xl">

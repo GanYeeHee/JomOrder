@@ -310,7 +310,7 @@ export function StorefrontClient({
             }}
             className={`h-11 shrink-0 rounded-2xl px-5 text-sm font-semibold transition-all cursor-pointer ${
               activeCat === null
-                ? "bg-[#FB923C] text-white shadow-[0_4px_14px_rgba(249,115,22,0.28)]"
+                ? "bg-[#6D5AE6] text-white shadow-[0_4px_14px_rgba(109,90,230,0.28)]"
                 : "border border-line bg-surface text-ink hover:border-primary/40"
             }`}
           >
@@ -327,7 +327,7 @@ export function StorefrontClient({
               }}
               className={`h-11 shrink-0 rounded-2xl px-5 text-sm font-semibold transition-all cursor-pointer ${
                 activeCat === c.id
-                  ? "bg-[#FB923C] text-white shadow-[0_4px_14px_rgba(249,115,22,0.28)]"
+                  ? "bg-[#6D5AE6] text-white shadow-[0_4px_14px_rgba(109,90,230,0.28)]"
                   : "border border-line bg-surface text-ink hover:border-primary/40"
               }`}
             >
@@ -383,7 +383,7 @@ export function StorefrontClient({
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-orange-300/80">
+                  <div className="flex h-full w-full items-center justify-center text-[#9D8BF8]/80">
                     <Basket size={34} weight="duotone" />
                   </div>
                 )}
@@ -411,7 +411,7 @@ export function StorefrontClient({
                   <span className="font-tabular text-sm font-bold text-ink sm:text-base">
                     {formatRM(p.price)}
                   </span>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FB923C] text-white shadow-xs">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#6D5AE6] text-white shadow-xs">
                     <Plus size={14} weight="bold" />
                   </span>
                 </div>
@@ -439,7 +439,7 @@ export function StorefrontClient({
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-orange-300/60">
+                <div className="flex h-full w-full items-center justify-center text-[#9D8BF8]/70">
                   <Basket size={48} weight="duotone" />
                 </div>
               )}
@@ -499,7 +499,7 @@ export function StorefrontClient({
                       sounds.playTap();
                       setSheetQty((q) => q + 1);
                     }}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FB923C] text-white cursor-pointer"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-[#7E6DF2] text-white cursor-pointer"
                   >
                     <Plus size={14} weight="bold" />
                   </button>
@@ -569,7 +569,7 @@ export function StorefrontClient({
                                   <span
                                     className={`flex h-4 w-4 items-center justify-center rounded-full border ${
                                       active
-                                        ? "border-[#FB923C] bg-[#FB923C]"
+                                        ? "border-[#9D8BF8] bg-[#7E6DF2]"
                                         : "border-stone-500"
                                     }`}
                                   >
@@ -591,7 +591,7 @@ export function StorefrontClient({
               <button
                 type="button"
                 onClick={confirmSheet}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FB923C] py-3.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(249,115,22,0.35)] hover:bg-[#F97316] transition-colors cursor-pointer"
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#6D5AE6] py-3.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(109,90,230,0.35)] hover:bg-[#5B47D6] transition-colors cursor-pointer"
               >
                 <span>Add to cart</span>
                 <span className="font-tabular">
@@ -615,12 +615,12 @@ export function StorefrontClient({
             className="mx-auto flex w-full max-w-6xl items-center justify-between rounded-2xl bg-[#1E1D1B] px-6 py-4 text-sm font-semibold text-white shadow-xl hover:bg-[#292724] transition-colors cursor-pointer"
           >
             <span className="font-tabular inline-flex items-center gap-2.5">
-              <span className="flex h-6 min-w-[24px] items-center justify-center rounded-full bg-[#FB923C] px-1.5 text-xs font-bold text-white">
+              <span className="flex h-6 min-w-[24px] items-center justify-center rounded-full bg-[#7E6DF2] px-1.5 text-xs font-bold text-white">
                 {count}
               </span>
               <span>View your order</span>
             </span>
-            <span className="font-tabular text-base font-bold text-[#FB923C]">
+            <span className="font-tabular text-base font-bold text-[#9D8BF8]">
               {formatRM(total)}
             </span>
           </button>

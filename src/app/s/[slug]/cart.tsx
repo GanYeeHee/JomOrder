@@ -68,7 +68,7 @@ export function CartDrawer({
                   {i.name}
                 </p>
                 {i.selectedOptions && i.selectedOptions.length > 0 && (
-                  <p className="mt-0.5 truncate text-[11px] text-[#FB923C]">
+                  <p className="mt-0.5 truncate text-[11px] text-[#9D8BF8]">
                     {i.selectedOptions.map((o) => o.choiceName).join(" · ")}
                   </p>
                 )}
@@ -92,7 +92,7 @@ export function CartDrawer({
                   type="button"
                   onClick={() => updateQty(i.cartKey, 1)}
                   aria-label="Increase quantity"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FB923C] text-white cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#7E6DF2] text-white cursor-pointer"
                 >
                   <Plus size={13} weight="bold" />
                 </button>
@@ -108,7 +108,7 @@ export function CartDrawer({
           <span className="text-xs font-bold uppercase tracking-wider text-stone-400">
             Total
           </span>
-          <span className="font-tabular text-2xl font-bold text-[#FB923C]">
+          <span className="font-tabular text-2xl font-bold text-[#9D8BF8]">
             {formatRM(total)}
           </span>
         </div>
@@ -116,7 +116,7 @@ export function CartDrawer({
         <button
           type="button"
           onClick={goCheckout}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FB923C] py-3.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(249,115,22,0.35)] hover:bg-[#F97316] transition-colors cursor-pointer"
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#6D5AE6] py-3.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(109,90,230,0.35)] hover:bg-[#5B47D6] transition-colors cursor-pointer"
         >
           Proceed to Checkout
           <ArrowRight size={16} weight="bold" />

@@ -13,11 +13,11 @@
   --surface: #ffffff;
   --surface-soft: #f1e8da;
   --espresso: #1e1d1b;
-  --primary: #f97316;
-  --primary-hover: #ea580c;
-  --primary-active: #c2410c;
-  --accent: #fb923c;
-  --violet-tint: #fff1e6;
+  --primary: #6d5ae6;
+  --primary-hover: #5b47d6;
+  --primary-active: #4b39bd;
+  --accent: #9d8bf8;
+  --violet-tint: #f2eefc;
   --foreground: #1e1d1b;
   --muted: #78716c;
   --border-dark: #e2d6c3;
@@ -31,11 +31,11 @@ html.dark {
   --surface: #1e1d1b;
   --surface-soft: #292724;
   --espresso: #121110;
-  --primary: #fb923c;
-  --primary-hover: #f97316;
-  --primary-active: #ea580c;
-  --accent: #fdba74;
-  --violet-tint: #2e2218;
+  --primary: #a796fa;
+  --primary-hover: #8b7af5;
+  --primary-active: #6d5ae6;
+  --accent: #c4b8fc;
+  --violet-tint: #272235;
   --foreground: #f5f2ed;
   --muted: #a8a29e;
   --border-dark: #33302b;
@@ -92,13 +92,13 @@ body {
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #f97316;
+  background: #6d5ae6;
 }
 html.dark ::-webkit-scrollbar-thumb {
   background: #33302b;
 }
 html.dark ::-webkit-scrollbar-thumb:hover {
-  background: #fb923c;
+  background: #a796fa;
 }
 
 /* High-fashion editorial display serif (Cormorant Garamond) */
@@ -178,7 +178,7 @@ html.dark .card-soft {
   transform: none !important;
 }
 html.dark .neo-card-interactive:hover {
-  border-color: rgba(251, 146, 60, 0.45);
+  border-color: rgba(167, 150, 250, 0.45);
 }
 
 /* ---------- Buttons ---------- */
@@ -189,17 +189,17 @@ html.dark .neo-card-interactive:hover {
 
 .btn-primary {
   @apply inline-flex min-h-[42px] min-w-[42px] items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed text-white cursor-pointer select-none;
-  background: #f97316;
-  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.28);
+  background: #6d5ae6;
+  box-shadow: 0 4px 14px rgba(109, 90, 230, 0.24);
   transition: transform 80ms ease, background-color 100ms ease, box-shadow 100ms ease;
 }
 .btn-primary:hover:not(:disabled) {
-  background: #ea580c;
+  background: #5b47d6;
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(249, 115, 22, 0.35);
+  box-shadow: 0 6px 18px rgba(109, 90, 230, 0.32);
 }
 .btn-primary:active:not(:disabled) {
-  background: #c2410c;
+  background: #4b39bd;
   transform: translateY(0.5px);
 }
 
@@ -223,7 +223,7 @@ html.dark .btn-outline {
 }
 html.dark .btn-outline:hover:not(:disabled) {
   background: #2d2a26;
-  border-color: #fb923c;
+  border-color: #a796fa;
 }
 
 .btn-whatsapp {
@@ -260,16 +260,16 @@ html.dark .btn-outline:hover:not(:disabled) {
 .input:focus {
   border-color: var(--primary);
   background: var(--surface);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14);
+  box-shadow: 0 0 0 3px rgba(109, 90, 230, 0.14);
 }
 html.dark .input {
   background: #161513;
   border-color: #2f2c27;
 }
 html.dark .input:focus {
-  border-color: #fb923c;
+  border-color: #a796fa;
   background: #1e1d1b;
-  box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.18);
+  box-shadow: 0 0 0 3px rgba(167, 150, 250, 0.18);
 }
 
 .label {
@@ -287,8 +287,8 @@ html.dark .input:focus {
   color: var(--primary);
 }
 html.dark .badge-outline {
-  border-color: rgba(251, 146, 60, 0.35);
-  color: #fdba74;
+  border-color: rgba(167, 150, 250, 0.35);
+  color: #c4b8fc;
 }
 
 /* Editorial Bistro Badges */
@@ -298,9 +298,9 @@ html.dark .badge-outline {
   color: #f8f1e5;
 }
 html.dark .badge-editorial {
-  background-color: #2e2218;
-  color: #fdba74;
-  border: 1px solid rgba(251, 146, 60, 0.35);
+  background-color: #272235;
+  color: #c4b8fc;
+  border: 1px solid rgba(167, 150, 250, 0.35);
 }
 
 .badge-soft {
@@ -319,13 +319,13 @@ html.dark .badge-soft {
 .nav-active {
   background: var(--violet-tint);
   color: var(--primary);
-  border: 1px solid rgba(249, 115, 22, 0.28);
+  border: 1px solid rgba(109, 90, 230, 0.22);
   border-radius: 14px;
 }
 html.dark .nav-active {
-  background: #2e2218;
-  color: #fdba74;
-  border: 1px solid rgba(251, 146, 60, 0.35);
+  background: #272235;
+  color: #c4b8fc;
+  border: 1px solid rgba(167, 150, 250, 0.35);
 }
 
 .text-whatsapp {

@@ -45,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-full flex flex-col selection:bg-orange-200 selection:text-stone-900 dark:selection:bg-orange-900 dark:selection:text-orange-100">
+      <body className="min-h-full flex flex-col selection:bg-violet-200 selection:text-stone-900 dark:selection:bg-violet-900 dark:selection:text-violet-100">
         {children}
       </body>
     </html>

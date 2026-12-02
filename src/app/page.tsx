@@ -66,7 +66,7 @@ export default function Home() {
       {/* Hero */}
       <section className="mx-auto max-w-7xl px-6 pb-20 pt-14 text-center md:pt-24">
         <div className="badge-editorial mx-auto mb-6 inline-flex px-4 py-1.5">
-          <Sparkle size={14} weight="fill" className="text-[#FB923C]" />
+          <Sparkle size={14} weight="fill" className="text-[#9D8BF8]" />
           <span>For Malaysian Home-Based Food Sellers</span>
         </div>
         <h1 className="font-serif-display mx-auto max-w-4xl text-5xl font-medium leading-[1.06] tracking-tight text-ink sm:text-6xl lg:text-[78px]">

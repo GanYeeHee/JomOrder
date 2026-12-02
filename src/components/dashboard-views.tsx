@@ -355,7 +355,7 @@ export function OverviewView({
         {/* Right Executive Panel: Dark Espresso Contrast Card (Reference Aesthetic) */}
         <div className="space-y-4 lg:col-span-4">
           <div className="card-espresso p-6">
-            <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FB923C]">
+            <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#9D8BF8]">
               Quick Actions
             </span>
             <h3 className="font-serif-display mt-2.5 text-2xl font-medium text-white">
@@ -368,10 +368,10 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={() => onNavigate("/dashboard/production")}
-                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-left text-xs font-semibold text-white hover:border-[#FB923C]/50 hover:bg-white/10 transition-colors cursor-pointer"
+                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-left text-xs font-semibold text-white hover:border-[#9D8BF8]/50 hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  <CookingPot size={16} weight="bold" className="text-[#FB923C]" />
+                  <CookingPot size={16} weight="bold" className="text-[#9D8BF8]" />
                   Production Planner
                 </span>
                 <ArrowUpRight size={14} weight="bold" className="text-stone-400" />
@@ -379,10 +379,10 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={() => onNavigate("/dashboard/ai-parser")}
-                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-left text-xs font-semibold text-white hover:border-[#FB923C]/50 hover:bg-white/10 transition-colors cursor-pointer"
+                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-left text-xs font-semibold text-white hover:border-[#9D8BF8]/50 hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  <Sparkle size={16} weight="bold" className="text-[#FB923C]" />
+                  <Sparkle size={16} weight="bold" className="text-[#9D8BF8]" />
                   AI WhatsApp Parser
                 </span>
                 <ArrowUpRight size={14} weight="bold" className="text-stone-400" />
@@ -390,10 +390,10 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={() => onNavigate("/dashboard/products")}
-                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-left text-xs font-semibold text-white hover:border-[#FB923C]/50 hover:bg-white/10 transition-colors cursor-pointer"
+                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-left text-xs font-semibold text-white hover:border-[#9D8BF8]/50 hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  <Basket size={16} weight="bold" className="text-[#FB923C]" />
+                  <Basket size={16} weight="bold" className="text-[#9D8BF8]" />
                   Manage Menu ({productCount})
                 </span>
                 <ArrowUpRight size={14} weight="bold" className="text-stone-400" />
