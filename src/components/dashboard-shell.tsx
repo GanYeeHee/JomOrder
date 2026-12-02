@@ -20,13 +20,13 @@ import {
   Storefront,
 } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
+import { OrdersView } from "./orders-view";
 import type { Business, Category, Product } from "@/lib/types";
 import { sounds } from "@/utils/audio";
 import { ThemeToggleButton, SoundToggleButton } from "./theme-sound-controls";
 import {
   OverviewView,
   CustomersView,
-  ProductionView,
   type OrderWithItems,
   type CustomerRow,
   type MemberRow,
@@ -69,7 +69,6 @@ const WORKSPACE_NAV: NavItem[] = [
 ];
 
 const OPERATIONS_NAV: NavItem[] = [
-  { href: "/dashboard/production", label: "Production", icon: CookingPot },
   { href: "/dashboard/ai-parser", label: "AI Parser", icon: Sparkle },
   { href: "/dashboard/settings", label: "Settings", icon: GearSix },
 ];
@@ -78,7 +77,6 @@ const MOBILE_TABS: NavItem[] = [
   { href: "/dashboard", label: "Overview", icon: SquaresFour, exact: true },
   { href: "/dashboard/orders", label: "Orders", icon: Receipt },
   { href: "/dashboard/products", label: "Products", icon: Basket },
-  { href: "/dashboard/production", label: "Prep", icon: CookingPot },
 ];
 
 const TAB_ROUTES = new Set([
@@ -262,7 +260,7 @@ export function DashboardShell({
         );
       case "/dashboard/orders":
         return (
-          <OrdersList
+          <OrdersView
             orders={orders}
             onSelectOrder={(orderId) =>
               navigateTab(`/dashboard/orders/${orderId}`)
@@ -290,7 +288,7 @@ export function DashboardShell({
           />
         );
       case "/dashboard/production":
-        return <ProductionView orders={orders} />;
+        return <OrdersView orders={orders} />;
       case "/dashboard/ai-parser":
         return <AIParserClient products={initialData.products} />;
       case "/dashboard/settings":
