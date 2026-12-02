@@ -116,7 +116,7 @@ export function DashboardShell({
     const fetchLatestOrders = async () => {
       const { data } = await supabase
         .from("orders")
-        .select("*, order_items(*)")
+        .select("*, order_items(product_id, product_name, quantity, unit_price, line_total, products(image_url))")
         .eq("business_id", business.id)
         .order("created_at", { ascending: false })
         .limit(100);
@@ -255,6 +255,7 @@ export function DashboardShell({
             business={business}
             orders={orders}
             productCount={initialData.products.length}
+            merchantName={profile?.full_name ?? "Boss"}
             onNavigate={navigateTab}
           />
         );

@@ -219,8 +219,24 @@ function OrdersTab({
 }
 
 function OrderRowLeft({ order: o }: { order: OrderWithItems }) {
+  // first item with a product photo — gives the row a "shop shelf" feel
+  const thumb = o.order_items?.find((i) => i.products?.image_url)?.products?.image_url;
+  const firstItem = o.order_items?.[0];
   return (
-    <div className="min-w-0">
+    <div className="flex min-w-0 items-center gap-3">
+      {thumb ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={thumb}
+          alt=""
+          className="h-10 w-10 shrink-0 rounded-xl border-2 border-ink object-cover dark:border-[#283046]"
+        />
+      ) : (
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-violet-tint text-base dark:border-[#283046] dark:bg-[#251E3E]">
+          {firstItem ? "🍽️" : "🧾"}
+        </span>
+      )}
+      <div className="min-w-0">
       <div className="flex flex-wrap items-center gap-2">
         <p className="font-tabular text-sm font-extrabold text-ink">
           {o.order_number}
@@ -242,11 +258,15 @@ function OrderRowLeft({ order: o }: { order: OrderWithItems }) {
       </div>
       <p className="mt-1 truncate text-xs text-muted">
         {o.customer_name} ·{" "}
-        <span className="font-tabular">{o.customer_phone}</span> ·{" "}
-        <span className="font-tabular">
-          {o.pickup_date ?? "no date"} {o.pickup_time ?? ""}
-        </span>
+        <span className="font-tabular">{o.pickup_date ?? "no date"}</span>
+        {firstItem && o.order_items && o.order_items.length > 0 && (
+          <span className="ml-1.5 font-semibold text-ink/70">
+            · {firstItem.product_name}
+            {o.order_items.length > 1 && ` +${o.order_items.length - 1} more`}
+          </span>
+        )}
       </p>
+      </div>
     </div>
   );
 }
@@ -346,67 +366,106 @@ function PrepTab({ orders, today }: { orders: OrderWithItems[]; today: string })
         />
       </div>
 
-      {/* Prep sheet table */}
-      <div className="neo-card overflow-hidden p-0">
-        <div className="flex items-center justify-between border-b-2 border-dashed border-line px-6 py-4 dark:border-[#242A3D]">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted">
-            Prep Sheet · {date}
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              sounds.playTap();
-              copyPrep();
-            }}
-            disabled={rows.length === 0}
-            className="btn-outline min-h-[36px] px-3 py-1.5 text-xs"
-          >
-            {copied ? (
-              <>
-                <Check size={14} weight="bold" className="text-emerald-600" />
-                Copied!
-              </>
-            ) : (
-              <>
-                <Copy size={14} weight="bold" />
-                Copy sheet
-              </>
-            )}
-          </button>
+      {/* Kitchen ticket — receipt-styled prep sheet */}
+      <div className="relative mx-auto w-full max-w-xl">
+        {/* perforation dots top & bottom */}
+        <div className="absolute -top-1 left-1/2 flex -translate-x-1/2 gap-2">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <span key={i} className="h-2.5 w-2.5 rounded-full border border-line bg-background dark:border-[#283046] dark:bg-[#0E1118]" />
+          ))}
         </div>
+        <div className="neo-card overflow-hidden p-0">
+          {/* ticket header */}
+          <div className="border-b-2 border-dashed border-line bg-violet-tint/60 px-7 py-5 text-center dark:border-[#242A3D] dark:bg-[#1C2030]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary">
+              Kitchen Prep Sheet
+            </p>
+            <p className="font-tabular mt-1 text-lg font-extrabold text-ink">
+              {date}
+            </p>
+            <p className="mt-0.5 text-xs text-muted">
+              {dayOrders.length} order{dayOrders.length !== 1 ? "s" : ""} ·{" "}
+              {totalPieces} pieces
+            </p>
+          </div>
 
-        {rows.length === 0 ? (
-          <p className="p-12 text-center text-sm text-muted">
-            No orders scheduled for this date. Pick another date, or share your
-            storefront to get orders 🎉
-          </p>
-        ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-line text-left text-[11px] font-bold uppercase tracking-wider text-muted dark:border-[#1E2333]">
-                <th className="px-6 py-3.5">Product</th>
-                <th className="px-6 py-3.5 text-right">Required</th>
-                <th className="px-6 py-3.5 text-right">Revenue</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line dark:divide-[#1E2333]">
-              {rows.map(([name, t]) => (
-                <tr
-                  key={name}
-                  className="transition-colors hover:bg-violet-tint/40 dark:hover:bg-[#1C2030]"
+          {rows.length === 0 ? (
+            <div className="p-12 text-center">
+              <p className="text-5xl">☕</p>
+              <p className="mt-3 font-serif-display text-lg font-bold text-ink">
+                Rest day
+              </p>
+              <p className="mt-1 text-sm text-muted">
+                No prep needed for this date.
+              </p>
+            </div>
+          ) : (
+            <>
+              {/* ticket items */}
+              <div className="divide-y divide-dashed divide-line px-7 dark:divide-[#242A3D]">
+                {rows.map(([name, t]) => (
+                  <div key={name} className="flex items-center gap-4 py-4">
+                    <span className="font-tabular flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-primary text-base font-extrabold text-white shadow-[2px_2px_0px_#18181b] dark:shadow-none">
+                      ×{t.qty}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-bold text-ink">{name}</p>
+                      <p className="font-tabular text-xs text-muted">
+                        {formatRM(t.revenue)}
+                      </p>
+                    </div>
+                    <span className="font-tabular shrink-0 text-right text-xs font-bold uppercase tracking-wider text-muted">
+                      pcs
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* receipt total */}
+              <div className="border-t-2 border-dashed border-line bg-surface-soft/60 px-7 py-5 dark:border-[#242A3D] dark:bg-[#161A26]">
+                <div className="flex items-end justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted">
+                    Total to prepare
+                  </span>
+                  <span className="font-tabular text-4xl font-extrabold leading-none text-primary">
+                    {totalPieces}
+                    <span className="ml-1 text-sm font-bold text-muted">pcs</span>
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center justify-between text-xs">
+                  <span className="text-muted">Estimated revenue</span>
+                  <span className="font-tabular font-bold text-ink">
+                    {formatRM(totalRevenue)}
+                  </span>
+                </div>
+              </div>
+
+              {/* ticket footer */}
+              <div className="border-t border-dashed border-line px-7 py-3 text-center dark:border-[#242A3D]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playTap();
+                    copyPrep();
+                  }}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-bold text-primary hover:underline cursor-pointer"
                 >
-                  <td className="px-6 py-4 font-bold text-ink">{name}</td>
-                  <td className="font-tabular px-6 py-4 text-right font-extrabold text-primary">
-                    {t.qty} pcs
-                  </td>
-                  <td className="font-tabular px-6 py-4 text-right font-semibold text-ink">
-                    {formatRM(t.revenue)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+                  {copied ? (
+                    <>
+                      <Check size={14} weight="bold" className="text-emerald-600" />
+                      Copied to clipboard!
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={14} weight="bold" />
+                      Copy sheet for the kitchen
+                    </>
+                  )}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </>
   );

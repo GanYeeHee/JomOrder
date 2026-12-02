@@ -90,6 +90,7 @@ export type OrderItem = {
   unit_price: number;
   quantity: number;
   line_total: number;
+  products?: { image_url: string | null } | null;
 };
 
 export type CustomerMember = {

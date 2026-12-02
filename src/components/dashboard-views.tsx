@@ -23,6 +23,7 @@ import {
 import type { Business, Order, OrderItem } from "@/lib/types";
 import { formatRM } from "@/lib/utils";
 import { PageHeader, StatCard } from "@/components/page-header";
+import { GreetingBanner } from "@/components/greeting-banner";
 import { sounds } from "@/utils/audio";
 
 export type OrderWithItems = Order & { order_items?: OrderItem[] };
@@ -48,11 +49,13 @@ export function OverviewView({
   business,
   orders,
   productCount,
+  merchantName,
   onNavigate,
 }: {
   business: Business;
   orders: OrderWithItems[];
   productCount: number;
+  merchantName?: string;
   onNavigate: (href: string) => void;
 }) {
   const today = getLocalDateStr();
@@ -111,36 +114,19 @@ export function OverviewView({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <PageHeader
-        chip="Analytics"
-        title="Store Overview"
-        subtitle={`${todayStr} · ${business.name}`}
-        icon={<SquaresFour size={20} weight="bold" />}
-        actions={
-          !business.published ? (
-            <button
-              type="button"
-              onClick={() => {
-                sounds.playTap();
-                onNavigate("/dashboard/settings");
-              }}
-              className="btn-outline border-red-500 text-red-600 dark:border-red-500/50 dark:text-red-400"
-            >
-              <WarningCircle size={16} weight="bold" />
-              Publish your store
-            </button>
-          ) : (
-            <Link
-              href={`/s/${business.slug}`}
-              target="_blank"
-              className="btn-primary"
-            >
-              <Storefront size={16} weight="bold" />
-              View live store
-              <ArrowUpRight size={14} weight="bold" />
-            </Link>
-          )
-        }
+      <GreetingBanner
+        merchantName={merchantName ?? business.name}
+        storeName={business.name}
+        storeSlug={business.slug}
+        published={business.published}
+        todayPrepCount={todayOrders.reduce(
+          (sum, o) =>
+            sum +
+            (o.order_items ?? []).reduce((s, i) => s + i.quantity, 0),
+          0,
+        )}
+        pendingCount={pendingOrders}
+        onNavigate={onNavigate}
       />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
