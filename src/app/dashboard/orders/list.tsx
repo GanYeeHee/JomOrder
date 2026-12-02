@@ -18,9 +18,9 @@ const STATUS_COLORS: Record<string, string> = {
   ready:
     "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800",
   completed:
-    "bg-violet-tint text-primary border-primary/30 dark:bg-[#251E3E] dark:text-[#C4B5FD] dark:border-violet-700",
+    "bg-sky-100 text-sky-800 border-sky-300 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800",
   cancelled:
-    "bg-red-100 text-red-700 border-red-300 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800",
+    "bg-zinc-200 text-zinc-600 border-zinc-400 line-through dark:bg-zinc-800/60 dark:text-zinc-400 dark:border-zinc-700",
 };
 
 const FILTERS = [

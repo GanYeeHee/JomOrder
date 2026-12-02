@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -20,12 +20,11 @@ import { sounds } from "@/utils/audio";
 
 type OrderWithItems = Order & { order_items: OrderItem[] };
 
-const SIMPLE_STATUSES = [
+// Main flow: 3 statuses. Cancelled is rendered separately as a destructive action.
+const MAIN_STATUSES = [
   { value: "pending", label: "Pending" },
-  { value: "confirmed", label: "Confirmed" },
   { value: "ready", label: "Ready" },
   { value: "completed", label: "Completed" },
-  { value: "cancelled", label: "Cancelled" },
 ] as const;
 
 export function OrderDetail({
@@ -47,11 +46,26 @@ export function OrderDetail({
   const [payment, setPayment] = useState(order.payment_status);
   const [saving, setSaving] = useState(false);
 
+  // Keep local state in sync when the parent refetches fresh order data
+  useEffect(() => {
+    setStatus(order.status);
+    setPayment(order.payment_status);
+  }, [order.status, order.payment_status]);
+
   async function update(field: "status" | "payment_status", value: string) {
     sounds.playTap();
     setSaving(true);
     const updateObj: Record<string, string> = { [field]: value };
-    await supabase.from("orders").update(updateObj).eq("id", order.id);
+    const { error } = await supabase
+      .from("orders")
+      .update(updateObj)
+      .eq("id", order.id);
+    if (error) {
+      // RLS or network failure — surface it instead of silently doing nothing
+      alert("Update failed: " + error.message);
+      setSaving(false);
+      return;
+    }
     if (field === "status") setStatus(value as typeof status);
     else setPayment(value as typeof payment);
     onUpdated?.(order.id, field, value);
@@ -191,9 +205,8 @@ export function OrderDetail({
               Order Status
             </p>
             <div className="flex flex-wrap gap-2">
-              {SIMPLE_STATUSES.map((s) => {
+              {MAIN_STATUSES.map((s) => {
                 const active = status === s.value;
-                const isCancel = s.value === "cancelled";
                 return (
                   <button
                     key={s.value}
@@ -202,9 +215,7 @@ export function OrderDetail({
                     onClick={() => update("status", s.value)}
                     className={`rounded-full px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
                       active
-                        ? isCancel
-                          ? "border-[1.5px] border-red-600 bg-red-600 text-white"
-                          : "border-[1.5px] border-line-dark dark:border-violet-400 bg-primary text-white shadow-[1.5px_1.5px_0px_#1a1a1a] dark:shadow-none"
+                        ? "border-[1.5px] border-line-dark dark:border-violet-400 bg-primary text-white shadow-[1.5px_1.5px_0px_#1a1a1a] dark:shadow-none"
                         : "border border-line dark:border-[#283046] bg-surface dark:bg-[#161A26] text-muted hover:text-ink"
                     }`}
                   >
@@ -212,6 +223,43 @@ export function OrderDetail({
                   </button>
                 );
               })}
+            </div>
+
+            {/* Destructive: cancel requires double confirm */}
+            <div className="border-t border-dashed border-line pt-3 dark:border-[#242A3D]">
+              {status === "cancelled" ? (
+                <div className="flex items-center justify-between gap-2 rounded-xl border-[1.5px] border-red-600 bg-red-600 px-3.5 py-2">
+                  <span className="text-xs font-bold text-white">
+                    This order is cancelled
+                  </span>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => update("status", "pending")}
+                    className="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-red-600 hover:opacity-90 cursor-pointer"
+                  >
+                    Undo
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => {
+                    sounds.playWarning();
+                    if (
+                      confirm(
+                        `Cancel order ${order.order_number}?\n\nIt will be removed from the Prep Sheet and marked as cancelled. This needs your confirmation.`,
+                      )
+                    ) {
+                      update("status", "cancelled");
+                    }
+                  }}
+                  className="w-full rounded-xl border-[1.5px] border-dashed border-red-400 bg-red-50 px-3.5 py-2 text-xs font-bold text-red-600 hover:bg-red-100 dark:border-red-800 dark:bg-red-950/40 dark:text-red-400 cursor-pointer"
+                >
+                  Cancel this order…
+                </button>
+              )}
             </div>
           </div>
 
