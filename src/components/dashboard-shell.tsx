@@ -303,7 +303,7 @@ export function DashboardShell({
   return (
     <div className="flex min-h-screen flex-1 flex-col bg-background">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface px-3 py-2.5 sm:px-6 select-none">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface px-3 sm:px-6 select-none">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <button
             type="button"
@@ -386,7 +386,7 @@ export function DashboardShell({
       <div className="flex flex-1 min-h-0">
         {/* Collapsible Desktop Sidebar */}
         <aside
-          className={`hidden md:flex flex-col border-r border-line bg-surface transition-all duration-150 shrink-0 ${
+          className={`hidden md:flex md:sticky md:top-14 md:h-[calc(100vh-3.5rem)] overflow-y-auto flex-col border-r border-line bg-surface transition-all duration-150 shrink-0 ${
             collapsed ? "w-[72px] px-2.5" : "w-56 px-3.5"
           } py-4`}
         >
