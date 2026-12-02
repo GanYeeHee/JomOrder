@@ -22,9 +22,24 @@ type OrderWithItems = Order & { order_items: OrderItem[] };
 
 // Main flow: 3 statuses. Cancelled is rendered separately as a destructive action.
 const MAIN_STATUSES = [
-  { value: "pending", label: "Pending" },
-  { value: "ready", label: "Ready" },
-  { value: "completed", label: "Completed" },
+  {
+    value: "pending",
+    label: "Pending",
+    activeClass:
+      "border-[1.5px] border-amber-400 bg-amber-100 text-amber-800 shadow-none dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
+  },
+  {
+    value: "ready",
+    label: "Ready",
+    activeClass:
+      "border-[1.5px] border-emerald-400 bg-emerald-100 text-emerald-800 shadow-none dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+  },
+  {
+    value: "completed",
+    label: "Completed",
+    activeClass:
+      "border-[1.5px] border-sky-400 bg-sky-100 text-sky-800 shadow-none dark:border-sky-700 dark:bg-sky-950/60 dark:text-sky-300",
+  },
 ] as const;
 
 export function OrderDetail({
@@ -215,7 +230,7 @@ export function OrderDetail({
                     onClick={() => update("status", s.value)}
                     className={`rounded-full px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
                       active
-                        ? "border-[1.5px] border-line-dark dark:border-violet-400 bg-primary text-white shadow-[1.5px_1.5px_0px_#1a1a1a] dark:shadow-none"
+                        ? s.activeClass
                         : "border border-line dark:border-[#283046] bg-surface dark:bg-[#161A26] text-muted hover:text-ink"
                     }`}
                   >
