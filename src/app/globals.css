@@ -3,43 +3,43 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
-   JomOrder Design System — Editorial Bistro
-   Light: Warm Cream (#F8F1E5) × Espresso (#1E1D1B) × Apricot (#F97316)
-   Dark:  Warm Espresso (#141312) × Charcoal (#1E1D1B) × Apricot (#FB923C)
+   JomOrder Design System — Editorial Bistro (Violet Edition)
+   Light: Alabaster Mist (#F6F5FA) × Obsidian Plum (#191820) × Violet (#6D5AE6)
+   Dark:  Obsidian (#121117) × Charcoal (#1B1A22) × Lavender (#A796FA)
    ============================================================ */
 
 :root {
-  --background: #f8f1e5;
+  --background: #f6f5fa;
   --surface: #ffffff;
-  --surface-soft: #f1e8da;
-  --espresso: #1e1d1b;
+  --surface-soft: #eeecf5;
+  --espresso: #191820;
   --primary: #6d5ae6;
   --primary-hover: #5b47d6;
   --primary-active: #4b39bd;
   --accent: #9d8bf8;
-  --violet-tint: #f2eefc;
-  --foreground: #1e1d1b;
-  --muted: #78716c;
-  --border-dark: #e2d6c3;
-  --border-subtle: #eae0d2;
-  --shadow-soft: 0 2px 12px rgba(30, 29, 27, 0.04);
-  --shadow-elevated: 0 10px 28px rgba(30, 29, 27, 0.08);
+  --violet-tint: #f1effc;
+  --foreground: #191820;
+  --muted: #6f6d78;
+  --border-dark: #dedbe8;
+  --border-subtle: #e7e5f0;
+  --shadow-soft: 0 2px 12px rgba(25, 24, 32, 0.04);
+  --shadow-elevated: 0 10px 28px rgba(25, 24, 32, 0.08);
 }
 
 html.dark {
-  --background: #141312;
-  --surface: #1e1d1b;
-  --surface-soft: #292724;
-  --espresso: #121110;
+  --background: #121117;
+  --surface: #1b1a22;
+  --surface-soft: #25242f;
+  --espresso: #100f14;
   --primary: #a796fa;
   --primary-hover: #8b7af5;
   --primary-active: #6d5ae6;
   --accent: #c4b8fc;
-  --violet-tint: #272235;
-  --foreground: #f5f2ed;
-  --muted: #a8a29e;
-  --border-dark: #33302b;
-  --border-subtle: #2a2723;
+  --violet-tint: #27233a;
+  --foreground: #f4f3f8;
+  --muted: #9e9bab;
+  --border-dark: #2f2d3b;
+  --border-subtle: #262531;
   --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.35);
   --shadow-elevated: 0 12px 30px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
@@ -150,13 +150,13 @@ html.dark .card-soft {
   background: var(--surface);
 }
 
-/* Dark Espresso Contrast Card (echoing reference bottom-sheet) */
+/* Dark Obsidian-Plum Contrast Card */
 .card-espresso {
   border-radius: 22px;
-  background: #1e1d1b;
-  color: #f8f5f0;
-  border: 1px solid #2e2c28;
-  box-shadow: 0 12px 32px rgba(30, 29, 27, 0.16);
+  background: #191820;
+  color: #f4f3f8;
+  border: 1px solid #2b2936;
+  box-shadow: 0 12px 32px rgba(25, 24, 32, 0.16);
 }
 
 /* Interactive Card */
@@ -294,25 +294,25 @@ html.dark .badge-outline {
 /* Editorial Bistro Badges */
 .badge-editorial {
   @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider;
-  background-color: #1e1d1b;
-  color: #f8f1e5;
+  background-color: #191820;
+  color: #f6f5fa;
 }
 html.dark .badge-editorial {
-  background-color: #272235;
+  background-color: #27233a;
   color: #c4b8fc;
   border: 1px solid rgba(167, 150, 250, 0.35);
 }
 
 .badge-soft {
   @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold;
-  background-color: #f1e8da;
-  color: #78716c;
-  border: 1px solid #e4d8c6;
+  background-color: #eeecf5;
+  color: #6f6d78;
+  border: 1px solid #dedbe8;
 }
 html.dark .badge-soft {
-  background-color: #292724;
-  color: #a8a29e;
-  border-color: #36332e;
+  background-color: #25242f;
+  color: #9e9bab;
+  border-color: #2f2d3b;
 }
 
 /* Sidebar active state */

@@ -45,7 +45,7 @@ export function CartDrawer({
         className="absolute inset-0 bg-black/55 backdrop-blur-xs"
         onClick={onClose}
       />
-      <div className="relative z-10 max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-[#1E1D1B] p-6 text-[#F8F5F0] shadow-2xl sm:rounded-3xl">
+      <div className="relative z-10 max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-[#191820] p-6 text-[#F4F3F8] shadow-2xl sm:rounded-3xl">
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <h2 className="font-serif-display text-2xl font-medium text-white">
             Your order

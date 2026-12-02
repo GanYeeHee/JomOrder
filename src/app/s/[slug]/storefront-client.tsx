@@ -374,7 +374,7 @@ export function StorefrontClient({
               className="neo-card neo-card-interactive flex flex-col overflow-hidden p-2.5 sm:p-3"
             >
               {/* Dark Studio Food Frame */}
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#1E1D1B]">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#191820]">
                 {p.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -428,7 +428,7 @@ export function StorefrontClient({
             className="absolute inset-0 bg-black/55 backdrop-blur-xs"
             onClick={() => setSheetProduct(null)}
           />
-          <div className="relative z-10 flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-[#1E1D1B] text-[#F8F5F0] shadow-2xl sm:rounded-3xl">
+          <div className="relative z-10 flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-[#191820] text-[#F4F3F8] shadow-2xl sm:rounded-3xl">
             {/* Top Product Photo */}
             <div className="relative h-52 w-full shrink-0 bg-[#141312]">
               {sheetProduct.image_url ? (
@@ -461,8 +461,8 @@ export function StorefrontClient({
               </button>
             </div>
 
-            {/* Dark Espresso Sheet Body */}
-            <div className="-mt-5 relative z-10 flex flex-1 flex-col overflow-y-auto rounded-t-3xl bg-[#1E1D1B] px-6 pb-6 pt-5">
+            {/* Dark Sheet Body */}
+            <div className="-mt-5 relative z-10 flex flex-1 flex-col overflow-y-auto rounded-t-3xl bg-[#191820] px-6 pb-6 pt-5">
               <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20" />
 
               <h2 className="font-serif-display text-3xl font-medium tracking-tight text-white">
@@ -612,7 +612,7 @@ export function StorefrontClient({
               sounds.playTap();
               setCartOpen(true);
             }}
-            className="mx-auto flex w-full max-w-6xl items-center justify-between rounded-2xl bg-[#1E1D1B] px-6 py-4 text-sm font-semibold text-white shadow-xl hover:bg-[#292724] transition-colors cursor-pointer"
+            className="mx-auto flex w-full max-w-6xl items-center justify-between rounded-2xl bg-[#191820] px-6 py-4 text-sm font-semibold text-white shadow-xl hover:bg-[#25242F] transition-colors cursor-pointer"
           >
             <span className="font-tabular inline-flex items-center gap-2.5">
               <span className="flex h-6 min-w-[24px] items-center justify-center rounded-full bg-[#7E6DF2] px-1.5 text-xs font-bold text-white">
