@@ -3,43 +3,45 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
-   JomOrder Design System — Unified GanSpace × TAPAU POS
-   Light: Warm Editorial Paper × 3-Tier Neo-Brutalism (GanSpace)
-   Dark:  Obsidian & Luminous Violet (TAPAU POS)
+   JomOrder Design System — Editorial Bistro
+   Light: Warm Cream (#F8F1E5) × Espresso (#1E1D1B) × Apricot (#F97316)
+   Dark:  Warm Espresso (#141312) × Charcoal (#1E1D1B) × Apricot (#FB923C)
    ============================================================ */
 
 :root {
-  --background: #f5f1eb;
+  --background: #f8f1e5;
   --surface: #ffffff;
-  --surface-soft: #efece4;
-  --primary: #7c3aed;
-  --primary-hover: #6d28d9;
-  --primary-active: #5b21b6;
-  --accent: #8b5cf6;
-  --violet-tint: #ede9fe;
-  --foreground: #1a1915;
-  --muted: #6b6962;
-  --border-dark: #1a1a1a;
-  --border-subtle: #e5e1d8;
-  --shadow-offset: 3.5px 3.5px 0px #1a1a1a;
-  --shadow-offset-lg: 4.5px 4.5px 0px #1a1a1a;
+  --surface-soft: #f1e8da;
+  --espresso: #1e1d1b;
+  --primary: #f97316;
+  --primary-hover: #ea580c;
+  --primary-active: #c2410c;
+  --accent: #fb923c;
+  --violet-tint: #fff1e6;
+  --foreground: #1e1d1b;
+  --muted: #78716c;
+  --border-dark: #e2d6c3;
+  --border-subtle: #eae0d2;
+  --shadow-soft: 0 2px 12px rgba(30, 29, 27, 0.04);
+  --shadow-elevated: 0 10px 28px rgba(30, 29, 27, 0.08);
 }
 
 html.dark {
-  --background: #0b0d13;
-  --surface: #131622;
-  --surface-soft: #1c2030;
-  --primary: #a78bfa;
-  --primary-hover: #8b5cf6;
-  --primary-active: #7c3aed;
-  --accent: #c4b5fd;
-  --violet-tint: #251e3e;
-  --foreground: #f8fafc;
-  --muted: #94a3b8;
-  --border-dark: #283046;
-  --border-subtle: #1e2333;
-  --shadow-offset: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
-  --shadow-offset-lg: 0 8px 24px -2px rgba(140, 106, 255, 0.22);
+  --background: #141312;
+  --surface: #1e1d1b;
+  --surface-soft: #292724;
+  --espresso: #121110;
+  --primary: #fb923c;
+  --primary-hover: #f97316;
+  --primary-active: #ea580c;
+  --accent: #fdba74;
+  --violet-tint: #2e2218;
+  --foreground: #f5f2ed;
+  --muted: #a8a29e;
+  --border-dark: #33302b;
+  --border-subtle: #2a2723;
+  --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.35);
+  --shadow-elevated: 0 12px 30px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }
 
@@ -47,6 +49,7 @@ html.dark {
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-soft: var(--surface-soft);
+  --color-espresso: var(--espresso);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-active: var(--primary-active);
@@ -56,8 +59,8 @@ html.dark {
   --color-muted: var(--muted);
   --color-line-dark: var(--border-dark);
   --color-line: var(--border-subtle);
-  --font-sans: var(--font-inter), "Noto Sans SC", "PingFang SC", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), "Noto Serif SC", ui-serif, Georgia, serif;
+  --font-sans: var(--font-jakarta), "Noto Sans SC", "PingFang SC", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), "Noto Serif SC", ui-serif, Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -71,16 +74,9 @@ body {
 }
 
 body {
-  letter-spacing: -0.012em;
-  background-image: radial-gradient(rgba(26, 25, 21, 0.07) 1px, transparent 1px);
-  background-size: 20px 20px;
+  letter-spacing: -0.01em;
   touch-action: manipulation;
   overscroll-behavior-y: none;
-}
-
-html.dark body {
-  background-image: radial-gradient(rgba(167, 139, 250, 0.06) 1px, transparent 1px);
-  background-size: 20px 20px;
 }
 
 /* Custom subtle scrollbars */
@@ -92,23 +88,23 @@ html.dark body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d8d5cf;
+  background: #dfd3c0;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #1a1a1a;
+  background: #f97316;
 }
 html.dark ::-webkit-scrollbar-thumb {
-  background: #242a3d;
+  background: #33302b;
 }
 html.dark ::-webkit-scrollbar-thumb:hover {
-  background: #8c6aff;
+  background: #fb923c;
 }
 
-/* Editorial display serif (Fraunces) */
+/* High-fashion editorial display serif (Cormorant Garamond) */
 .font-serif-display {
   font-family: var(--font-display);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
 /* Tabular figures for prices, counts, timestamps */
@@ -118,168 +114,145 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Touch targets (≥44px) ---------- */
 .touch-target-min {
   min-height: 44px;
   min-width: 44px;
 }
 
-/* ---------- GanSpace 3-Tier Card Hierarchy + POS Dark Mode ---------- */
-/* Tier 1 (Structural Surface): primary cards */
+/* ---------- Refined Editorial Bistro Card Hierarchy ---------- */
+/* Tier 1: Primary Elevated Card */
 .neo-card {
-  border-radius: 16px;
-  border: 1.5px solid var(--border-dark);
-  box-shadow: var(--shadow-offset);
+  border-radius: 22px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
   background: var(--surface);
-  transition: border-color 140ms ease;
-}
-html.dark .neo-card {
-  border: 1px solid #242a3d;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
-/* Tier 2 (Hairline Quiet): secondary bars, filter containers, sub-panels */
+/* Tier 2: Soft Hairline Container (toolbars, KPIs, nested panels) */
 .card-soft {
-  border-radius: 14px;
-  border: 1px solid #e7e3dc;
-  box-shadow: 1.5px 1.5px 0px rgba(26, 25, 21, 0.08);
+  border-radius: 18px;
+  border: 1px solid var(--border-subtle);
   background: var(--surface);
+  box-shadow: 0 1px 6px rgba(30, 29, 27, 0.03);
   transition: border-color 140ms ease;
 }
 html.dark .card-soft {
-  border: 1px solid #202538;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-  background: #131622;
+  background: #1e1d1b;
+  border-color: #2a2723;
 }
 
-/* Tier 3 (Accent Left-Border): highlighted callout / warm card */
+/* Tier 3: Featured Warm / Espresso Accent Card */
 .card-warm {
-  border-radius: 16px;
-  border: 1.5px solid var(--border-dark);
-  border-left: 4px solid #7c3aed;
-  box-shadow: var(--shadow-offset);
+  border-radius: 22px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
   background: var(--surface);
 }
-html.dark .card-warm {
-  border: 1px solid #242a3d;
-  border-left: 4px solid #a78bfa;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
+
+/* Dark Espresso Contrast Card (echoing reference bottom-sheet) */
+.card-espresso {
+  border-radius: 22px;
+  background: #1e1d1b;
+  color: #f8f5f0;
+  border: 1px solid #2e2c28;
+  box-shadow: 0 12px 32px rgba(30, 29, 27, 0.16);
 }
 
-/* Interactive Card + GanSpace Nested Interaction Shield */
+/* Interactive Card */
 .neo-card-interactive {
   cursor: pointer;
   transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
     box-shadow 140ms cubic-bezier(0.23, 1, 0.32, 1),
-    border-color 140ms ease,
-    background-color 140ms ease;
+    border-color 140ms ease;
 }
 .neo-card-interactive:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4.5px 4.5px 0px var(--border-dark);
+  transform: translateY(-2px);
+  border-color: #d6c5ae;
+  box-shadow: var(--shadow-elevated);
 }
 .neo-card-interactive:active {
-  transform: translate(1.5px, 1.5px) scale(0.995);
-  box-shadow: 1.5px 1.5px 0px var(--border-dark);
+  transform: translateY(0px) scale(0.992);
 }
 .neo-card-interactive:has(button:active, a:active, input:focus, input:active, textarea:focus, select:active) {
   transform: none !important;
-  box-shadow: var(--shadow-offset) !important;
 }
 html.dark .neo-card-interactive:hover {
-  border-color: #8c6aff;
-  background-color: #161a28;
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px -2px rgba(140, 106, 255, 0.22);
-}
-html.dark .neo-card-interactive:active {
-  transform: translateY(0px);
+  border-color: rgba(251, 146, 60, 0.45);
 }
 
 /* ---------- Buttons ---------- */
 .btn {
-  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-[transform,box-shadow,background-color,border-color,color] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none;
+  @apply inline-flex min-h-[42px] min-w-[42px] items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none;
+  transition: transform 80ms ease, background-color 100ms ease, box-shadow 100ms ease, border-color 100ms ease;
 }
 
 .btn-primary {
-  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-[transform,box-shadow,background-color,border-color,color] disabled:opacity-50 disabled:cursor-not-allowed text-white cursor-pointer select-none;
-  background: #7c3aed;
-  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.28);
+  @apply inline-flex min-h-[42px] min-w-[42px] items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed text-white cursor-pointer select-none;
+  background: #f97316;
+  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.28);
+  transition: transform 80ms ease, background-color 100ms ease, box-shadow 100ms ease;
 }
 .btn-primary:hover:not(:disabled) {
-  background: #6d28d9;
+  background: #ea580c;
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.36);
+  box-shadow: 0 6px 18px rgba(249, 115, 22, 0.35);
 }
 .btn-primary:active:not(:disabled) {
-  background: #5b21b6;
-  transform: translateY(1px);
-  box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25);
+  background: #c2410c;
+  transform: translateY(0.5px);
 }
 
 .btn-outline {
-  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-[transform,box-shadow,background-color,border-color,color] disabled:opacity-50 disabled:cursor-not-allowed text-ink cursor-pointer select-none;
+  @apply inline-flex min-h-[42px] min-w-[42px] items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed text-ink cursor-pointer select-none;
   background: var(--surface);
-  border: 1.5px solid var(--border-dark);
-  box-shadow: 2.5px 2.5px 0px var(--border-dark);
+  border: 1px solid var(--border-dark);
+  box-shadow: 0 1px 4px rgba(30, 29, 27, 0.04);
+  transition: transform 80ms ease, background-color 100ms ease, border-color 100ms ease;
 }
 .btn-outline:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: 3.5px 3.5px 0px var(--border-dark);
+  background: var(--surface-soft);
+  border-color: #c8b69e;
 }
 .btn-outline:active:not(:disabled) {
-  transform: translate(1.5px, 1.5px);
-  box-shadow: 1px 1px 0px var(--border-dark);
+  transform: scale(0.985);
 }
 html.dark .btn-outline {
-  background: #161a28;
-  border: 1px solid #283046;
-  box-shadow: none;
+  background: #24221f;
+  border-color: #36332e;
 }
 html.dark .btn-outline:hover:not(:disabled) {
-  background: #1e2438;
-  border-color: #8c6aff;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(140, 106, 255, 0.18);
+  background: #2d2a26;
+  border-color: #fb923c;
 }
 
 .btn-whatsapp {
-  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-[transform,box-shadow,background-color,border-color,color] disabled:opacity-50 disabled:cursor-not-allowed text-white cursor-pointer select-none;
-  background: #22c55e;
-  border: 1.5px solid var(--border-dark);
-  box-shadow: 2.5px 2.5px 0px var(--border-dark);
+  @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed text-white cursor-pointer select-none;
+  background: #16a34a;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.28);
+  transition: transform 80ms ease, background-color 100ms ease, box-shadow 100ms ease;
 }
 .btn-whatsapp:hover:not(:disabled) {
-  background: #16a34a;
-  transform: translate(-1px, -1px);
-  box-shadow: 3.5px 3.5px 0px var(--border-dark);
+  background: #15803d;
+  transform: translateY(-1px);
 }
 .btn-whatsapp:active:not(:disabled) {
-  transform: translate(1.5px, 1.5px);
-  box-shadow: 1px 1px 0px var(--border-dark);
-}
-html.dark .btn-whatsapp {
-  border-color: #16a34a;
-  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.25);
+  transform: translateY(0.5px);
 }
 
 /* ---------- Inputs / Labels / Badges ---------- */
 .card {
-  border-radius: 16px;
-  border: 1.5px solid var(--border-dark);
-  box-shadow: var(--shadow-offset);
+  border-radius: 22px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
   background: var(--surface);
   padding: 1.25rem;
 }
-html.dark .card {
-  border: 1px solid #242a3d;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
-}
 
 .input {
-  @apply w-full rounded-xl px-4 py-3 text-sm outline-none transition-[transform,box-shadow,background-color,border-color,color] text-ink;
+  @apply w-full rounded-xl px-4 py-2.5 text-sm outline-none transition-all text-ink;
   background: var(--surface-soft);
-  border: 1.5px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle);
 }
 .input::placeholder {
   color: var(--muted);
@@ -287,75 +260,72 @@ html.dark .card {
 .input:focus {
   border-color: var(--primary);
   background: var(--surface);
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14);
 }
 html.dark .input {
-  background: #10131d;
-  border-color: #283046;
+  background: #161513;
+  border-color: #2f2c27;
 }
 html.dark .input:focus {
-  border-color: #8c6aff;
-  background: #131622;
-  box-shadow: 0 0 0 3px rgba(140, 106, 255, 0.22);
+  border-color: #fb923c;
+  background: #1e1d1b;
+  box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.18);
 }
 
 .label {
-  @apply mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted;
+  @apply mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-muted;
 }
 
 .badge {
-  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold;
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
 }
 
 .badge-outline {
-  @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold;
-  border: 1.5px solid var(--border-dark);
+  @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
+  border: 1px solid var(--border-dark);
   background: var(--violet-tint);
-  color: var(--foreground);
+  color: var(--primary);
 }
 html.dark .badge-outline {
-  border-color: rgba(167, 139, 250, 0.35);
-  color: #c4b5fd;
+  border-color: rgba(251, 146, 60, 0.35);
+  color: #fdba74;
 }
 
-/* GanSpace Architectural Badges */
+/* Editorial Bistro Badges */
 .badge-editorial {
-  @apply inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider;
-  background-color: #1a1a1a;
-  color: #ffffff;
-  border: 1px solid #1a1a1a;
+  @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider;
+  background-color: #1e1d1b;
+  color: #f8f1e5;
 }
 html.dark .badge-editorial {
-  background-color: #251e3e;
-  color: #c4b5fd;
-  border-color: rgba(167, 139, 250, 0.35);
+  background-color: #2e2218;
+  color: #fdba74;
+  border: 1px solid rgba(251, 146, 60, 0.35);
 }
 
 .badge-soft {
-  @apply inline-flex items-center gap-1 rounded-lg px-2.5 py-0.5 text-[11px] font-semibold;
-  background-color: #f5f1eb;
-  color: #6b6962;
-  border: 1px solid #d8d5cf;
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold;
+  background-color: #f1e8da;
+  color: #78716c;
+  border: 1px solid #e4d8c6;
 }
 html.dark .badge-soft {
-  background-color: #1c2030;
-  color: #94a3b8;
-  border-color: #283046;
+  background-color: #292724;
+  color: #a8a29e;
+  border-color: #36332e;
 }
 
 /* Sidebar active state */
 .nav-active {
   background: var(--violet-tint);
   color: var(--primary);
-  border: 1.5px solid var(--border-dark);
-  box-shadow: 2px 2px 0px var(--border-dark);
-  border-radius: 12px;
+  border: 1px solid rgba(249, 115, 22, 0.28);
+  border-radius: 14px;
 }
 html.dark .nav-active {
-  background: #251e3e;
-  color: #c4b5fd;
-  border: 1px solid rgba(167, 139, 250, 0.4);
-  box-shadow: 0 2px 10px rgba(139, 92, 246, 0.2);
+  background: #2e2218;
+  color: #fdba74;
+  border: 1px solid rgba(251, 146, 60, 0.35);
 }
 
 .text-whatsapp {

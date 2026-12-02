@@ -40,73 +40,75 @@ export function CartDrawer({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-xs"
+        className="absolute inset-0 bg-black/55 backdrop-blur-xs"
         onClick={onClose}
       />
-      <div className="relative z-10 max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl border-t-2 border-line-dark dark:border-[#242A3D] bg-surface dark:bg-[#131622] p-6 sm:rounded-3xl sm:border-[1.5px] sm:shadow-[4px_4px_0px_#18181b] dark:sm:shadow-2xl">
-        <div className="flex items-center justify-between border-b border-line dark:border-[#242A3D] pb-4">
-          <h2 className="font-serif-display text-xl font-bold text-ink">
+      <div className="relative z-10 max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-[#1E1D1B] p-6 text-[#F8F5F0] shadow-2xl sm:rounded-3xl">
+        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <h2 className="font-serif-display text-2xl font-medium text-white">
             Your order
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close cart"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-line dark:border-[#283046] text-muted hover:text-ink cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-stone-300 hover:bg-white/20 hover:text-white cursor-pointer"
           >
             <X size={16} weight="bold" />
           </button>
         </div>
 
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 divide-y divide-white/10">
           {cart.map((i) => (
-            <div key={i.cartKey} className="flex items-center gap-3">
+            <div key={i.cartKey} className="flex items-center gap-3 py-3.5">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-ink">{i.name}</p>
+                <p className="truncate text-sm font-semibold text-white">
+                  {i.name}
+                </p>
                 {i.selectedOptions && i.selectedOptions.length > 0 && (
-                  <p className="mt-0.5 truncate text-[11px] text-primary">
+                  <p className="mt-0.5 truncate text-[11px] text-[#FB923C]">
                     {i.selectedOptions.map((o) => o.choiceName).join(" · ")}
                   </p>
                 )}
-                <p className="font-tabular text-xs text-muted">
+                <p className="font-tabular mt-0.5 text-xs text-stone-400">
                   {formatRM(i.price)} / {i.unit}
                 </p>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => updateQty(i.cartKey, -1)}
                   aria-label="Decrease quantity"
-                  className="btn-outline h-10 w-10 min-h-[40px] min-w-[40px] p-0"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#1E1D1B] cursor-pointer"
                 >
-                  <Minus size={14} weight="bold" />
+                  <Minus size={13} weight="bold" />
                 </button>
-                <span className="font-tabular w-7 text-center text-sm font-extrabold text-ink">
+                <span className="font-tabular w-5 text-center text-sm font-bold text-white">
                   {i.quantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => updateQty(i.cartKey, 1)}
                   aria-label="Increase quantity"
-                  className="btn-outline h-10 w-10 min-h-[40px] min-w-[40px] p-0"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FB923C] text-white cursor-pointer"
                 >
-                  <Plus size={14} weight="bold" />
+                  <Plus size={13} weight="bold" />
                 </button>
               </div>
-              <span className="font-tabular w-18 text-right text-sm font-extrabold text-ink">
+              <span className="font-tabular w-18 text-right text-sm font-bold text-white">
                 {formatRM(i.price * i.quantity)}
               </span>
             </div>
           ))}
         </div>
 
-        <div className="mt-5 flex items-center justify-between border-t-2 border-dashed border-line dark:border-[#242A3D] pt-4">
-          <span className="text-xs font-bold uppercase tracking-wider text-muted">
+        <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-4">
+          <span className="text-xs font-bold uppercase tracking-wider text-stone-400">
             Total
           </span>
-          <span className="font-tabular text-2xl font-extrabold text-primary">
+          <span className="font-tabular text-2xl font-bold text-[#FB923C]">
             {formatRM(total)}
           </span>
         </div>
@@ -114,7 +116,7 @@ export function CartDrawer({
         <button
           type="button"
           onClick={goCheckout}
-          className="btn-primary mt-5 w-full py-3.5 text-sm"
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FB923C] py-3.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(249,115,22,0.35)] hover:bg-[#F97316] transition-colors cursor-pointer"
         >
           Proceed to Checkout
           <ArrowRight size={16} weight="bold" />

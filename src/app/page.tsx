@@ -66,12 +66,12 @@ export default function Home() {
       {/* Hero */}
       <section className="mx-auto max-w-7xl px-6 pb-20 pt-14 text-center md:pt-24">
         <div className="badge-editorial mx-auto mb-6 inline-flex px-4 py-1.5">
-          <Sparkle size={14} weight="fill" className="text-violet-300" />
+          <Sparkle size={14} weight="fill" className="text-[#FB923C]" />
           <span>For Malaysian Home-Based Food Sellers</span>
         </div>
-        <h1 className="font-serif-display mx-auto max-w-4xl text-5xl font-bold leading-[1.06] tracking-tight text-ink sm:text-6xl lg:text-[76px]">
+        <h1 className="font-serif-display mx-auto max-w-4xl text-5xl font-medium leading-[1.06] tracking-tight text-ink sm:text-6xl lg:text-[78px]">
           Your home food business,{" "}
-          <span className="text-primary">organised.</span>
+          <span className="italic text-primary">organised.</span>
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-base text-muted sm:text-lg">
           Stop chasing orders across WhatsApp chats. JomOrder gives you your own

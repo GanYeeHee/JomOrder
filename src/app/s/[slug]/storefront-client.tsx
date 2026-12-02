@@ -6,16 +6,13 @@ import {
   Basket,
   Plus,
   Minus,
-  ShoppingCart,
-  Storefront,
+  ShoppingBag,
   MagnifyingGlass,
   WhatsappLogo,
-  Clock,
-  Bag,
   X,
-  Check,
-  SlidersHorizontal,
   Gift,
+  SlidersHorizontal,
+  ArrowLeft,
 } from "@phosphor-icons/react";
 import type {
   Business,
@@ -46,18 +43,19 @@ export function StorefrontClient({
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [activeCat, setActiveCat] = useState<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
 
-  // Option Picker Modal state
-  const [optionModalProduct, setOptionModalProduct] = useState<Product | null>(
-    null,
-  );
+  // Dark Espresso Product Sheet state
+  const [sheetProduct, setSheetProduct] = useState<Product | null>(null);
+  const [sheetQty, setSheetQty] = useState(1);
   const [selectedMap, setSelectedMap] = useState<Record<string, string[]>>({});
 
   const cartKey = `jomorder_cart_${business.slug}`;
 
   const addItemToCart = (
     p: Product,
+    quantity: number,
     selectedOptions: SelectedProductOption[] = [],
   ) => {
     sounds.playTap();
@@ -76,7 +74,9 @@ export function StorefrontClient({
       const found = c.find((i) => i.cartKey === itemKey);
       if (found)
         return c.map((i) =>
-          i.cartKey === itemKey ? { ...i, quantity: i.quantity + 1 } : i,
+          i.cartKey === itemKey
+            ? { ...i, quantity: i.quantity + quantity }
+            : i,
         );
       return [
         ...c,
@@ -87,7 +87,7 @@ export function StorefrontClient({
           basePrice: Number(p.price),
           price: unitPrice,
           unit: p.unit,
-          quantity: 1,
+          quantity,
           imageUrl: p.image_url,
           selectedOptions,
         },
@@ -95,14 +95,9 @@ export function StorefrontClient({
     });
   };
 
-  const handleProductAddClick = (p: Product) => {
-    const groups = Array.isArray(p.option_groups) ? p.option_groups : [];
-    if (groups.length === 0) {
-      addItemToCart(p, []);
-      return;
-    }
-
+  const openProductSheet = (p: Product) => {
     sounds.playTap();
+    const groups = Array.isArray(p.option_groups) ? p.option_groups : [];
     const defaults: Record<string, string[]> = {};
     for (const g of groups) {
       if (g.type === "radio") {
@@ -115,13 +110,14 @@ export function StorefrontClient({
       }
     }
     setSelectedMap(defaults);
-    setOptionModalProduct(p);
+    setSheetQty(1);
+    setSheetProduct(p);
   };
 
-  const confirmOptionModal = () => {
-    if (!optionModalProduct) return;
-    const groups = Array.isArray(optionModalProduct.option_groups)
-      ? optionModalProduct.option_groups
+  const confirmSheet = () => {
+    if (!sheetProduct) return;
+    const groups = Array.isArray(sheetProduct.option_groups)
+      ? sheetProduct.option_groups
       : [];
     const chosen: SelectedProductOption[] = [];
     for (const g of groups) {
@@ -139,28 +135,9 @@ export function StorefrontClient({
         }
       }
     }
-    addItemToCart(optionModalProduct, chosen);
-    setOptionModalProduct(null);
+    addItemToCart(sheetProduct, sheetQty, chosen);
+    setSheetProduct(null);
   };
-
-  const updateItemQty = (itemCartKey: string, delta: number) => {
-    sounds.playTap();
-    setCart((c) =>
-      c
-        .map((i) =>
-          i.cartKey === itemCartKey ? { ...i, quantity: i.quantity + delta } : i,
-        )
-        .filter((i) => i.quantity > 0),
-    );
-  };
-
-  const qtyByProduct = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const i of cart) {
-      map.set(i.productId, (map.get(i.productId) ?? 0) + i.quantity);
-    }
-    return map;
-  }, [cart]);
 
   const total = useMemo(
     () => cart.reduce((s, i) => s + i.price * i.quantity, 0),
@@ -183,18 +160,10 @@ export function StorefrontClient({
     });
   }, [products, activeCat, search]);
 
-  const storeInitials = business.name
-    .trim()
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
-  const modalPrice = useMemo(() => {
-    if (!optionModalProduct) return 0;
-    const groups = Array.isArray(optionModalProduct.option_groups)
-      ? optionModalProduct.option_groups
+  const sheetUnitTotal = useMemo(() => {
+    if (!sheetProduct) return 0;
+    const groups = Array.isArray(sheetProduct.option_groups)
+      ? sheetProduct.option_groups
       : [];
     let extra = 0;
     for (const g of groups) {
@@ -203,222 +172,186 @@ export function StorefrontClient({
         if (ch) extra += Number(ch.priceModifier || 0);
       }
     }
-    return Number(optionModalProduct.price) + extra;
-  }, [optionModalProduct, selectedMap]);
+    return Number(sheetProduct.price) + extra;
+  }, [sheetProduct, selectedMap]);
 
   return (
     <main className="flex-1 pb-28">
-      {/* Sticky Top Utility Bar */}
-      <header className="sticky top-0 z-30 border-b border-line dark:border-[#202538] bg-surface dark:bg-[#0E1118]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5 sm:px-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-xs font-extrabold tracking-tight text-ink"
-          >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-line-dark/20 dark:border-[#283046] bg-violet-tint text-primary">
-              <Storefront size={14} weight="bold" />
-            </span>
-            <span>
-              Jom<span className="text-primary">Order</span>
-            </span>
-          </Link>
-
+      {/* Minimalist Floating Top Bar (Reference Style) */}
+      <header className="sticky top-0 z-30 bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+          {/* Left: Member Pill */}
           <div className="flex items-center gap-2">
             {memberPoints !== null ? (
               <Link
                 href="/account"
-                className="font-tabular inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-violet-tint px-3 py-1.5 text-xs font-bold text-primary hover:border-primary transition-colors"
+                className="font-tabular inline-flex h-10 items-center gap-1.5 rounded-2xl border border-line bg-surface px-3.5 text-xs font-semibold text-ink shadow-xs hover:border-primary transition-colors"
               >
-                <Gift size={14} weight="bold" />
-                {memberPoints} pts
+                <Gift size={15} weight="bold" className="text-primary" />
+                <span>{memberPoints} pts</span>
               </Link>
             ) : (
               <Link
                 href={`/login?next=/s/${business.slug}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-line dark:border-[#283046] bg-surface-soft dark:bg-[#161A26] px-3 py-1.5 text-xs font-bold text-ink hover:border-primary transition-colors"
+                className="inline-flex h-10 items-center gap-1.5 rounded-2xl border border-line bg-surface px-3.5 text-xs font-semibold text-ink shadow-xs hover:border-primary transition-colors"
               >
-                <Gift size={14} weight="bold" className="text-primary" />
+                <Gift size={15} weight="bold" className="text-primary" />
                 <span className="hidden sm:inline">Member Sign In</span>
                 <span className="sm:hidden">Sign In</span>
               </Link>
             )}
-            <SoundToggleButton />
-            <ThemeToggleButton />
-            {count > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  sounds.playTap();
-                  setCartOpen(true);
-                }}
-                className="btn-primary min-h-[36px] px-3.5 py-1.5 text-xs"
-              >
-                <ShoppingCart size={14} weight="bold" />
-                <span className="font-tabular">{count}</span>
-                <span className="hidden sm:inline font-tabular">
-                  · {formatRM(total)}
+          </div>
+
+          {/* Center: Store Name */}
+          <span className="truncate px-2 text-sm font-semibold tracking-tight text-ink">
+            {business.name}
+          </span>
+
+          {/* Right: Sound, Theme & Cart Squircle */}
+          <div className="flex items-center gap-2">
+            <SoundToggleButton className="rounded-2xl h-10 w-10 bg-surface border-line" />
+            <ThemeToggleButton className="rounded-2xl h-10 w-10 bg-surface border-line" />
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playTap();
+                if (count > 0) setCartOpen(true);
+              }}
+              aria-label="Open bag"
+              className="relative flex h-10 w-10 items-center justify-center rounded-2xl border border-line bg-surface text-ink shadow-xs hover:border-primary transition-colors cursor-pointer"
+            >
+              <ShoppingBag size={18} weight="bold" />
+              {count > 0 && (
+                <span className="font-tabular absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white shadow-xs">
+                  {count}
                 </span>
-              </button>
-            )}
+              )}
+            </button>
           </div>
         </div>
       </header>
 
-      {/* Editorial Storefront Hero Card (with optional Cover Banner & Logo) */}
-      <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
-        <div className="card-warm overflow-hidden p-0">
-          {business.cover_url && (
-            <div className="relative h-40 w-full border-b border-line-dark dark:border-[#242A3D] sm:h-52">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+      {/* Editorial Bistro Hero Section */}
+      <section className="mx-auto max-w-6xl px-4 pt-3 sm:px-6 sm:pt-6">
+        {business.cover_url && (
+          <div className="mb-6 overflow-hidden rounded-3xl border border-line shadow-xs">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={business.cover_url}
+              alt={`${business.name} banner`}
+              className="h-40 w-full object-cover sm:h-56"
+            />
+          </div>
+        )}
+
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex items-start gap-4">
+            {business.logo_url && (
+              // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={business.cover_url}
-                alt={`${business.name} banner`}
-                className="h-full w-full object-cover"
+                src={business.logo_url}
+                alt={business.name}
+                className="h-16 w-16 shrink-0 rounded-2xl border border-line bg-surface object-cover shadow-xs sm:h-20 sm:w-20"
               />
-            </div>
-          )}
-
-          <div className="p-6 sm:p-8">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-4">
-                {business.logo_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={business.logo_url}
-                    alt={`${business.name} logo`}
-                    className={`h-16 w-16 shrink-0 rounded-2xl border-[1.5px] border-line-dark dark:border-[#283046] bg-surface object-cover shadow-[2.5px_2.5px_0px_#1a1a1a] dark:shadow-none sm:h-20 sm:w-20 ${
-                      business.cover_url ? "-mt-12 relative z-10" : ""
-                    }`}
-                  />
-                ) : (
-                  <div
-                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-[1.5px] border-line-dark dark:border-[#283046] bg-violet-tint font-serif-display text-xl font-extrabold text-primary shadow-[2.5px_2.5px_0px_#1a1a1a] dark:shadow-none sm:h-16 sm:w-16 sm:text-2xl ${
-                      business.cover_url ? "-mt-12 relative z-10" : ""
-                    }`}
-                  >
-                    {storeInitials}
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="badge-editorial">Open for Orders</span>
-                    <span className="badge-soft">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                      Home Kitchen
-                    </span>
-                  </div>
-                  <h1 className="font-serif-display mt-2.5 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-                    {business.name}
-                  </h1>
-                  {business.description && (
-                    <p className="mt-1.5 max-w-xl text-sm text-muted">
-                      {business.description}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
-                <a
-                  href={buildWhatsAppLink(
-                    business.whatsapp_phone,
-                    `Hi ${business.name}, I'd like to ask about your menu!`,
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => sounds.playTap()}
-                  className="btn-outline min-h-[40px] px-4 py-2 text-xs"
-                >
-                  <WhatsappLogo
-                    size={15}
-                    weight="fill"
-                    className="text-whatsapp"
-                  />
-                  Chat Seller
-                </a>
-              </div>
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-dashed border-line dark:border-[#242A3D] pt-4 text-xs font-semibold text-muted">
-              <span className="inline-flex items-center gap-1.5">
-                <Bag size={14} weight="bold" className="text-primary" />
-                Pickup &amp; Delivery
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock size={14} weight="bold" className="text-primary" />
-                Pre-order Ready
-              </span>
-              <span className="font-tabular inline-flex items-center gap-1.5">
-                <Basket size={14} weight="bold" className="text-primary" />
-                {products.length} Menu Items
-              </span>
+            )}
+            <div>
+              <h1 className="font-serif-display text-4xl font-medium leading-[1.06] tracking-tight text-ink sm:text-5xl lg:text-6xl">
+                Order fresh &amp; savor{" "}
+                <span className="italic text-primary">your favorites</span>
+              </h1>
+              {business.description && (
+                <p className="mt-2.5 max-w-xl text-sm text-muted">
+                  {business.description}
+                </p>
+              )}
             </div>
           </div>
+
+          <a
+            href={buildWhatsAppLink(
+              business.whatsapp_phone,
+              `Hi ${business.name}, I'd like to ask about your menu!`,
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => sounds.playTap()}
+            className="btn-outline shrink-0 self-start rounded-2xl px-4 py-2 text-xs sm:self-end"
+          >
+            <WhatsappLogo size={15} weight="fill" className="text-whatsapp" />
+            Chat Seller
+          </a>
         </div>
       </section>
 
-      {/* Menu Search & Category Filter Bar */}
-      <section className="mx-auto max-w-6xl px-4 pt-5 sm:px-6">
-        <div className="card-soft flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative flex-1 sm:max-w-xs">
-            <MagnifyingGlass
-              size={15}
-              weight="bold"
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
-            />
+      {/* Horizontal Category Pills & Search Toggle (Reference Style) */}
+      <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+        <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+          <button
+            type="button"
+            onClick={() => {
+              sounds.playTap();
+              setSearchOpen((v) => !v);
+            }}
+            aria-label="Search menu"
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition-colors cursor-pointer ${
+              searchOpen || search
+                ? "border-primary bg-violet-tint text-primary"
+                : "border-line bg-surface text-ink hover:border-primary/50"
+            }`}
+          >
+            <MagnifyingGlass size={18} weight="bold" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              sounds.playTap();
+              setActiveCat(null);
+            }}
+            className={`h-11 shrink-0 rounded-2xl px-5 text-sm font-semibold transition-all cursor-pointer ${
+              activeCat === null
+                ? "bg-[#FB923C] text-white shadow-[0_4px_14px_rgba(249,115,22,0.28)]"
+                : "border border-line bg-surface text-ink hover:border-primary/40"
+            }`}
+          >
+            All
+          </button>
+
+          {categories.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => {
+                sounds.playTap();
+                setActiveCat(c.id);
+              }}
+              className={`h-11 shrink-0 rounded-2xl px-5 text-sm font-semibold transition-all cursor-pointer ${
+                activeCat === c.id
+                  ? "bg-[#FB923C] text-white shadow-[0_4px_14px_rgba(249,115,22,0.28)]"
+                  : "border border-line bg-surface text-ink hover:border-primary/40"
+              }`}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+
+        {searchOpen && (
+          <div className="mt-3">
             <input
               type="search"
+              autoFocus
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search menu..."
-              className="input py-2 pl-9 text-xs"
+              placeholder="Search dishes, drinks, kuih..."
+              className="input bg-surface"
             />
           </div>
-
-          {categories.length > 0 ? (
-            <div className="flex gap-2 overflow-x-auto pb-0.5 sm:pb-0">
-              <button
-                type="button"
-                onClick={() => {
-                  sounds.playTap();
-                  setActiveCat(null);
-                }}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
-                  activeCat === null
-                    ? "border-[1.5px] border-line-dark dark:border-violet-400 bg-primary text-white shadow-[1.5px_1.5px_0px_#1a1a1a] dark:shadow-none"
-                    : "border border-line dark:border-[#283046] bg-surface dark:bg-[#161A26] text-muted hover:text-ink"
-                }`}
-              >
-                All ({products.length})
-              </button>
-              {categories.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => {
-                    sounds.playTap();
-                    setActiveCat(c.id);
-                  }}
-                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
-                    activeCat === c.id
-                      ? "border-[1.5px] border-line-dark dark:border-violet-400 bg-primary text-white shadow-[1.5px_1.5px_0px_#1a1a1a] dark:shadow-none"
-                      : "border border-line dark:border-[#283046] bg-surface dark:bg-[#161A26] text-muted hover:text-ink"
-                  }`}
-                >
-                  {c.name}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <span className="font-tabular text-xs font-bold text-muted">
-              Showing {visible.length} of {products.length} items
-            </span>
-          )}
-        </div>
+        )}
       </section>
 
-      {/* Product Grid */}
-      <section className="mx-auto grid max-w-6xl gap-4 px-4 pt-5 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
+      {/* Appetizing Vertical Product Grid (Reference Style) */}
+      <section className="mx-auto grid max-w-6xl grid-cols-2 gap-3.5 px-4 pt-6 sm:grid-cols-3 sm:gap-5 sm:px-6 lg:grid-cols-4">
         {visible.length === 0 && (
           <div className="neo-card col-span-full border-dashed p-12 text-center text-sm text-muted">
             {products.length === 0
@@ -427,92 +360,60 @@ export function StorefrontClient({
           </div>
         )}
         {visible.map((p) => {
-          const inCartQty = qtyByProduct.get(p.id) ?? 0;
           const hasOptions =
             Array.isArray(p.option_groups) && p.option_groups.length > 0;
           return (
             <div
               key={p.id}
-              className="neo-card neo-card-interactive flex gap-4 p-4"
+              onClick={() => openProductSheet(p)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") openProductSheet(p);
+              }}
+              className="neo-card neo-card-interactive flex flex-col overflow-hidden p-2.5 sm:p-3"
             >
-              {p.image_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={p.image_url}
-                  alt={p.name}
-                  className="h-24 w-24 shrink-0 rounded-xl border border-line-dark dark:border-[#283046] object-cover"
-                />
-              ) : (
-                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-line-dark/15 dark:border-[#283046] bg-violet-tint text-primary">
-                  <Basket size={28} weight="bold" />
-                </div>
-              )}
+              {/* Dark Studio Food Frame */}
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#1E1D1B]">
+                {p.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={p.image_url}
+                    alt={p.name}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-orange-300/80">
+                    <Basket size={34} weight="duotone" />
+                  </div>
+                )}
+                {hasOptions && (
+                  <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
+                    <SlidersHorizontal size={10} weight="bold" />
+                    Options
+                  </span>
+                )}
+              </div>
 
-              <div className="flex min-w-0 flex-1 flex-col">
-                <div className="flex items-start justify-between gap-1">
-                  <h3 className="text-sm font-bold leading-snug text-ink">
-                    {p.name}
-                  </h3>
-                  {hasOptions && (
-                    <span className="badge-soft shrink-0 text-[10px]">
-                      <SlidersHorizontal size={10} weight="bold" />
-                      Options
-                    </span>
-                  )}
-                </div>
-                {p.description && (
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
+              <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3">
+                <h3 className="line-clamp-1 text-sm font-bold text-ink sm:text-base">
+                  {p.name}
+                </h3>
+                {p.description ? (
+                  <p className="mt-0.5 line-clamp-1 text-xs text-muted">
                     {p.description}
                   </p>
+                ) : (
+                  <p className="mt-0.5 text-xs text-muted">per {p.unit}</p>
                 )}
 
-                <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-                  <div>
-                    <span className="font-tabular text-base font-extrabold text-primary">
-                      {formatRM(p.price)}
-                    </span>
-                    <span className="text-[11px] font-medium text-muted">
-                      {" "}
-                      /{p.unit}
-                    </span>
-                  </div>
-
-                  {!hasOptions && inCartQty > 0 ? (
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => updateItemQty(p.id, -1)}
-                        aria-label="Decrease quantity"
-                        className="btn-outline h-8 w-8 min-h-[32px] min-w-[32px] p-0"
-                      >
-                        <Minus size={12} weight="bold" />
-                      </button>
-                      <span className="font-tabular w-5 text-center text-xs font-extrabold text-ink">
-                        {inCartQty}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => updateItemQty(p.id, 1)}
-                        aria-label="Increase quantity"
-                        className="btn-primary h-8 w-8 min-h-[32px] min-w-[32px] p-0"
-                      >
-                        <Plus size={12} weight="bold" />
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleProductAddClick(p)}
-                      className="btn-primary min-h-[36px] min-w-[36px] px-3.5 py-1.5 text-xs"
-                    >
-                      <Plus size={13} weight="bold" />
-                      {hasOptions && inCartQty > 0
-                        ? `Add (${inCartQty})`
-                        : hasOptions
-                          ? "Select"
-                          : "Add"}
-                    </button>
-                  )}
+                <div className="mt-3 flex items-center justify-between">
+                  <span className="font-tabular text-sm font-bold text-ink sm:text-base">
+                    {formatRM(p.price)}
+                  </span>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FB923C] text-white shadow-xs">
+                    <Plus size={14} weight="bold" />
+                  </span>
                 </div>
               </div>
             </div>
@@ -520,124 +421,207 @@ export function StorefrontClient({
         })}
       </section>
 
-      {/* Product Option Picker Modal (POS-style 甜度/冰量/加料) */}
-      {optionModalProduct && (
+      {/* Signature Dark Espresso Product Sheet (Reference Left Phone!) */}
+      {sheetProduct && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
           <div
-            className="absolute inset-0 bg-black/50"
-            onClick={() => setOptionModalProduct(null)}
+            className="absolute inset-0 bg-black/55 backdrop-blur-xs"
+            onClick={() => setSheetProduct(null)}
           />
-          <div className="neo-card relative z-10 flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl p-0 sm:rounded-2xl">
-            <div className="flex items-center justify-between border-b border-line dark:border-[#242A3D] px-6 py-4">
-              <div>
-                <h2 className="font-serif-display text-lg font-bold text-ink">
-                  {optionModalProduct.name}
-                </h2>
-                <p className="font-tabular text-xs font-semibold text-primary">
-                  Base {formatRM(optionModalProduct.price)} /{" "}
-                  {optionModalProduct.unit}
-                </p>
-              </div>
+          <div className="relative z-10 flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-[#1E1D1B] text-[#F8F5F0] shadow-2xl sm:rounded-3xl">
+            {/* Top Product Photo */}
+            <div className="relative h-52 w-full shrink-0 bg-[#141312]">
+              {sheetProduct.image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={sheetProduct.image_url}
+                  alt={sheetProduct.name}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-orange-300/60">
+                  <Basket size={48} weight="duotone" />
+                </div>
+              )}
               <button
                 type="button"
-                onClick={() => setOptionModalProduct(null)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-line dark:border-[#283046] text-muted hover:text-ink cursor-pointer"
+                onClick={() => setSheetProduct(null)}
+                aria-label="Close"
+                className="absolute left-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl bg-white/90 text-[#1E1D1B] shadow-md hover:bg-white cursor-pointer"
+              >
+                <ArrowLeft size={16} weight="bold" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setSheetProduct(null)}
+                aria-label="Dismiss"
+                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl bg-white/90 text-[#1E1D1B] shadow-md hover:bg-white cursor-pointer"
               >
                 <X size={16} weight="bold" />
               </button>
             </div>
 
-            <div className="space-y-4 overflow-y-auto p-6">
-              {(optionModalProduct.option_groups ?? []).map((g) => {
-                const chosenIds = selectedMap[g.id] ?? [];
-                return (
-                  <div key={g.id} className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-bold uppercase tracking-wider text-ink">
-                        {g.name}
-                      </p>
-                      <span className="badge-soft text-[10px]">
-                        {g.type === "radio" ? "Pick 1" : "Multi-select"}
-                        {g.required ? " · Required" : ""}
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      {g.choices.map((ch) => {
-                        const active = chosenIds.includes(ch.id);
-                        return (
-                          <button
-                            key={ch.id}
-                            type="button"
-                            onClick={() => {
-                              sounds.playTap();
-                              setSelectedMap((prev) => {
-                                const cur = prev[g.id] ?? [];
-                                if (g.type === "radio") {
-                                  return { ...prev, [g.id]: [ch.id] };
-                                }
-                                return {
-                                  ...prev,
-                                  [g.id]: cur.includes(ch.id)
-                                    ? cur.filter((x) => x !== ch.id)
-                                    : [...cur, ch.id],
-                                };
-                              });
-                            }}
-                            className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-bold transition-all cursor-pointer ${
-                              active
-                                ? "nav-active"
-                                : "card-soft hover:border-primary/50"
-                            }`}
-                          >
-                            <span className="truncate">{ch.name}</span>
-                            {Number(ch.priceModifier) > 0 && (
-                              <span className="font-tabular shrink-0 text-[11px] text-primary">
-                                +{formatRM(ch.priceModifier)}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            {/* Dark Espresso Sheet Body */}
+            <div className="-mt-5 relative z-10 flex flex-1 flex-col overflow-y-auto rounded-t-3xl bg-[#1E1D1B] px-6 pb-6 pt-5">
+              <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20" />
 
-            <div className="border-t border-line dark:border-[#242A3D] bg-surface-soft/50 dark:bg-[#161A26] px-6 py-4">
+              <h2 className="font-serif-display text-3xl font-medium tracking-tight text-white">
+                {sheetProduct.name}
+              </h2>
+
+              <div className="mt-3 flex items-center justify-between">
+                <span className="font-tabular text-xl font-bold text-white">
+                  {formatRM(sheetUnitTotal)}
+                  <span className="text-xs font-normal text-stone-400">
+                    {" "}
+                    / {sheetProduct.unit}
+                  </span>
+                </span>
+
+                {/* Quantity Stepper */}
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sounds.playTap();
+                      setSheetQty((q) => Math.max(1, q - 1));
+                    }}
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#1E1D1B] cursor-pointer"
+                  >
+                    <Minus size={14} weight="bold" />
+                  </button>
+                  <span className="font-tabular w-5 text-center text-sm font-bold text-white">
+                    {sheetQty}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sounds.playTap();
+                      setSheetQty((q) => q + 1);
+                    }}
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FB923C] text-white cursor-pointer"
+                  >
+                    <Plus size={14} weight="bold" />
+                  </button>
+                </div>
+              </div>
+
+              {sheetProduct.description && (
+                <p className="mt-3 text-xs leading-relaxed text-stone-400">
+                  {sheetProduct.description}
+                </p>
+              )}
+
+              {/* Option Groups (Thin Divider Rows + Orange Radio Dots) */}
+              {(sheetProduct.option_groups ?? []).length > 0 && (
+                <div className="mt-5 space-y-5">
+                  {(sheetProduct.option_groups ?? []).map((g) => {
+                    const chosenIds = selectedMap[g.id] ?? [];
+                    return (
+                      <div key={g.id}>
+                        <div className="mb-2 flex items-center justify-between">
+                          <span className="text-xs font-bold tracking-wide text-stone-200">
+                            {g.name}
+                          </span>
+                          <span className="text-[11px] text-stone-400">
+                            {g.type === "radio" ? "Pick 1" : "Optional"}
+                          </span>
+                        </div>
+                        <div className="divide-y divide-white/10 border-t border-white/10">
+                          {g.choices.map((ch) => {
+                            const active = chosenIds.includes(ch.id);
+                            return (
+                              <button
+                                key={ch.id}
+                                type="button"
+                                onClick={() => {
+                                  sounds.playTap();
+                                  setSelectedMap((prev) => {
+                                    const cur = prev[g.id] ?? [];
+                                    if (g.type === "radio") {
+                                      return { ...prev, [g.id]: [ch.id] };
+                                    }
+                                    return {
+                                      ...prev,
+                                      [g.id]: cur.includes(ch.id)
+                                        ? cur.filter((x) => x !== ch.id)
+                                        : [...cur, ch.id],
+                                    };
+                                  });
+                                }}
+                                className="flex w-full items-center justify-between py-3 text-left text-xs transition-colors hover:text-white cursor-pointer"
+                              >
+                                <span
+                                  className={
+                                    active
+                                      ? "font-semibold text-white"
+                                      : "text-stone-300"
+                                  }
+                                >
+                                  {ch.name}
+                                </span>
+                                <span className="flex items-center gap-3">
+                                  {Number(ch.priceModifier) > 0 && (
+                                    <span className="font-tabular font-semibold text-stone-200">
+                                      +{formatRM(ch.priceModifier)}
+                                    </span>
+                                  )}
+                                  <span
+                                    className={`flex h-4 w-4 items-center justify-center rounded-full border ${
+                                      active
+                                        ? "border-[#FB923C] bg-[#FB923C]"
+                                        : "border-stone-500"
+                                    }`}
+                                  >
+                                    {active && (
+                                      <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                                    )}
+                                  </span>
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
               <button
                 type="button"
-                onClick={confirmOptionModal}
-                className="btn-primary w-full justify-between px-5 py-3 text-sm"
+                onClick={confirmSheet}
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FB923C] py-3.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(249,115,22,0.35)] hover:bg-[#F97316] transition-colors cursor-pointer"
               >
-                <span className="inline-flex items-center gap-1.5">
-                  <Check size={15} weight="bold" />
-                  Add to Order
+                <span>Add to cart</span>
+                <span className="font-tabular">
+                  · {formatRM(sheetUnitTotal * sheetQty)}
                 </span>
-                <span className="font-tabular">{formatRM(modalPrice)}</span>
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Floating Cart Bar */}
-      {count > 0 && !cartOpen && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line-dark dark:border-[#202538] bg-surface dark:bg-[#0E1118] p-3 pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+      {/* Floating Bottom Cart Bar */}
+      {count > 0 && !cartOpen && !sheetProduct && (
+        <div className="fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-background via-background/95 to-transparent p-4 pb-safe">
           <button
             type="button"
             onClick={() => {
               sounds.playTap();
               setCartOpen(true);
             }}
-            className="btn-primary mx-auto flex w-full max-w-6xl justify-between px-6 py-3.5"
+            className="mx-auto flex w-full max-w-6xl items-center justify-between rounded-2xl bg-[#1E1D1B] px-6 py-4 text-sm font-semibold text-white shadow-xl hover:bg-[#292724] transition-colors cursor-pointer"
           >
-            <span className="font-tabular inline-flex items-center gap-2">
-              <ShoppingCart size={18} weight="bold" />
-              {count} item{count > 1 ? "s" : ""} in cart
+            <span className="font-tabular inline-flex items-center gap-2.5">
+              <span className="flex h-6 min-w-[24px] items-center justify-center rounded-full bg-[#FB923C] px-1.5 text-xs font-bold text-white">
+                {count}
+              </span>
+              <span>View your order</span>
             </span>
-            <span className="font-tabular">
-              Review Order · {formatRM(total)}
+            <span className="font-tabular text-base font-bold text-[#FB923C]">
+              {formatRM(total)}
             </span>
           </button>
         </div>

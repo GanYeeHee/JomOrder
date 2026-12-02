@@ -352,49 +352,51 @@ export function OverviewView({
           </div>
         </div>
 
-        {/* Right Executive Panel: Quick Actions & Store Pulse */}
+        {/* Right Executive Panel: Dark Espresso Contrast Card (Reference Aesthetic) */}
         <div className="space-y-4 lg:col-span-4">
-          <div className="card-warm p-5">
-            <span className="badge-soft">Quick Actions</span>
-            <h3 className="font-serif-display mt-2.5 text-lg font-bold text-ink">
+          <div className="card-espresso p-6">
+            <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FB923C]">
+              Quick Actions
+            </span>
+            <h3 className="font-serif-display mt-2.5 text-2xl font-medium text-white">
               Daily Workflow
             </h3>
-            <p className="mt-0.5 text-xs text-muted">
+            <p className="mt-1 text-xs text-stone-400">
               Jump straight to kitchen prep, menu updates, or AI order entry.
             </p>
             <div className="mt-4 space-y-2">
               <button
                 type="button"
                 onClick={() => onNavigate("/dashboard/production")}
-                className="card-soft flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-bold text-ink hover:border-primary transition-colors cursor-pointer"
+                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-left text-xs font-semibold text-white hover:border-[#FB923C]/50 hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  <CookingPot size={16} weight="bold" className="text-primary" />
+                  <CookingPot size={16} weight="bold" className="text-[#FB923C]" />
                   Production Planner
                 </span>
-                <ArrowUpRight size={14} weight="bold" className="text-muted" />
+                <ArrowUpRight size={14} weight="bold" className="text-stone-400" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate("/dashboard/ai-parser")}
-                className="card-soft flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-bold text-ink hover:border-primary transition-colors cursor-pointer"
+                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-left text-xs font-semibold text-white hover:border-[#FB923C]/50 hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  <Sparkle size={16} weight="bold" className="text-primary" />
+                  <Sparkle size={16} weight="bold" className="text-[#FB923C]" />
                   AI WhatsApp Parser
                 </span>
-                <ArrowUpRight size={14} weight="bold" className="text-muted" />
+                <ArrowUpRight size={14} weight="bold" className="text-stone-400" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate("/dashboard/products")}
-                className="card-soft flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-bold text-ink hover:border-primary transition-colors cursor-pointer"
+                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-left text-xs font-semibold text-white hover:border-[#FB923C]/50 hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  <Basket size={16} weight="bold" className="text-primary" />
+                  <Basket size={16} weight="bold" className="text-[#FB923C]" />
                   Manage Menu ({productCount})
                 </span>
-                <ArrowUpRight size={14} weight="bold" className="text-muted" />
+                <ArrowUpRight size={14} weight="bold" className="text-stone-400" />
               </button>
             </div>
           </div>

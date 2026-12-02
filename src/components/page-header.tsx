@@ -15,17 +15,17 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line dark:border-[#202538] pb-5">
+    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           {icon && (
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-line-dark/20 dark:border-[#283046] bg-violet-tint text-primary">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-line bg-violet-tint text-primary">
               {icon}
             </span>
           )}
           <span className="badge-editorial">{chip}</span>
         </div>
-        <h1 className="font-serif-display mt-2 text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
+        <h1 className="font-serif-display mt-2 text-3xl font-medium tracking-tight text-ink sm:text-4xl">
           {title}
         </h1>
         {subtitle && (
