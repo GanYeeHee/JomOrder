@@ -88,6 +88,27 @@ export function OverviewView({
     [todayOrders],
   );
 
+  // 7-day order trend for the bar chart
+  const trend = useMemo(() => {
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(Date.now() - (6 - i) * 86400000);
+      const key = getLocalDateStr(d);
+      const dayOrders = orders.filter(
+        (o) =>
+          (o.pickup_date ?? o.created_at.slice(0, 10)) === key &&
+          o.status !== "cancelled",
+      );
+      return {
+        label: d.toLocaleDateString("en-MY", { weekday: "short" }),
+        date: key,
+        orders: dayOrders.length,
+        revenue: dayOrders.reduce((sum, o) => sum + Number(o.total_amount), 0),
+        isToday: key === today,
+      };
+    });
+  }, [orders, today]);
+  const maxOrders = Math.max(...trend.map((t) => t.orders), 1);
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
@@ -181,6 +202,75 @@ export function OverviewView({
           </button>
         </div>
       )}
+
+
+      {/* 7-day order trend — pure CSS bar chart */}
+      <div className="neo-card p-6">
+        <div className="flex items-start justify-between">
+          <div>
+            <h2 className="font-serif-display text-xl font-bold text-ink">
+              Orders this week
+            </h2>
+            <p className="mt-0.5 text-xs text-muted">
+              Last 7 days ·{" "}
+              <span className="font-tabular">
+                {trend.reduce((sum, t) => sum + t.orders, 0)} orders
+              </span>{" "}
+              ·{" "}
+              <span className="font-tabular">
+                {formatRM(trend.reduce((sum, t) => sum + t.revenue, 0))}
+              </span>{" "}
+              total
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              sounds.playTap();
+              onNavigate("/dashboard/production");
+            }}
+            className="text-sm font-bold text-primary hover:underline"
+          >
+            Production ↗
+          </button>
+        </div>
+
+        <div className="mt-6 flex h-40 items-end gap-2 sm:gap-3">
+          {trend.map((t) => (
+            <div key={t.date} className="flex flex-1 flex-col items-center gap-2">
+              <span
+                className={`font-tabular text-[11px] font-bold ${
+                  t.orders > 0 ? "text-ink" : "text-transparent"
+                }`}
+              >
+                {t.orders}
+              </span>
+              <div className="flex h-full w-full items-end">
+                <div
+                  role="img"
+                  aria-label={`${t.label}: ${t.orders} orders`}
+                  className={`w-full rounded-t-lg border-2 transition-[height] duration-300 ${
+                    t.orders === 0
+                      ? "border-line bg-surface-soft dark:border-[#242A3D] dark:bg-[#161A26]"
+                      : t.isToday
+                        ? "border-ink bg-primary shadow-[2.5px_2.5px_0px_#18181b] dark:shadow-none"
+                        : "border-ink bg-violet-tint dark:bg-[#251E3E]"
+                  }`}
+                  style={{ height: `${Math.max((t.orders / maxOrders) * 100, 8)}%` }}
+                />
+              </div>
+              <span
+                className={`text-[11px] font-bold ${
+                  t.isToday ? "text-primary" : "text-muted"
+                }`}
+              >
+                {t.label}
+                {t.isToday && " ·"}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* Executive 12-Col Grid: Recent Orders + Quick Actions */}
       <div className="grid gap-5 lg:grid-cols-12">

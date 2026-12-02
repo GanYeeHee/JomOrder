@@ -29,7 +29,11 @@ export default async function DashboardHome() {
     year: "numeric",
   });
 
-  const [{ data: todayOrders }, { data: recentOrders }, { count: productCount }] =
+  const weekStart = new Date(Date.now() - 6 * 86400000)
+    .toISOString()
+    .slice(0, 10);
+
+  const [{ data: todayOrders }, { data: recentOrders }, { count: productCount }, { data: weekOrders }] =
     await Promise.all([
       supabase
         .from("orders")
@@ -47,6 +51,12 @@ export default async function DashboardHome() {
         .from("products")
         .select("id", { count: "exact", head: true })
         .eq("business_id", business.id),
+      supabase
+        .from("orders")
+        .select("total_amount, pickup_date, status, payment_status, created_at")
+        .eq("business_id", business.id)
+        .gte("created_at", weekStart)
+        .neq("status", "cancelled"),
     ]);
 
   const todayRevenue = (todayOrders ?? [])
@@ -58,6 +68,23 @@ export default async function DashboardHome() {
   const unpaid = (todayOrders ?? []).filter(
     (o) => o.payment_status === "unpaid",
   ).length;
+
+  // 7-day order trend for the bar chart
+  const trend = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(Date.now() - (6 - i) * 86400000);
+    const key = d.toISOString().slice(0, 10);
+    const dayOrders = (weekOrders ?? []).filter(
+      (o) => (o.pickup_date ?? o.created_at.slice(0, 10)) === key,
+    );
+    return {
+      label: d.toLocaleDateString("en-MY", { weekday: "short" }),
+      date: key,
+      orders: dayOrders.length,
+      revenue: dayOrders.reduce((sum, o) => sum + Number(o.total_amount), 0),
+      isToday: key === today,
+    };
+  });
+  const maxOrders = Math.max(...trend.map((t) => t.orders), 1);
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
@@ -118,6 +145,71 @@ export default async function DashboardHome() {
           tone="red"
           hint="Requires follow-up"
         />
+      </div>
+
+
+      {/* 7-day order trend — pure CSS bar chart */}
+      <div className="neo-card p-6">
+        <div className="flex items-start justify-between">
+          <div>
+            <h2 className="font-serif-display text-xl font-bold">Orders this week</h2>
+            <p className="mt-0.5 text-xs text-muted">
+              Last 7 days ·{" "}
+              <span className="font-tabular">
+                {trend.reduce((sum, t) => sum + t.orders, 0)} orders
+              </span>{" "}
+              ·{" "}
+              <span className="font-tabular">
+                {formatRM(trend.reduce((sum, t) => sum + t.revenue, 0))}
+              </span>{" "}
+              total
+            </p>
+          </div>
+          <Link
+            href="/dashboard/production"
+            className="text-sm font-bold text-primary hover:underline"
+          >
+            Production ↗
+          </Link>
+        </div>
+
+        <div className="mt-6 flex h-40 items-end gap-2 sm:gap-3">
+          {trend.map((t) => (
+            <div key={t.date} className="flex flex-1 flex-col items-center gap-2">
+              {/* revenue label on hover-worthy bars */}
+              <span
+                className={`font-tabular text-[11px] font-bold ${
+                  t.orders > 0 ? "text-ink" : "text-transparent"
+                }`}
+              >
+                {t.orders}
+              </span>
+              {/* bar */}
+              <div className="flex h-full w-full items-end">
+                <div
+                  role="img"
+                  aria-label={`${t.label}: ${t.orders} orders`}
+                  className={`w-full rounded-t-lg border-2 transition-all duration-300 ${
+                    t.orders === 0
+                      ? "border-line bg-surface-soft"
+                      : t.isToday
+                        ? "border-ink bg-primary shadow-[2.5px_2.5px_0px_#18181b]"
+                        : "border-ink bg-violet-tint"
+                  }`}
+                  style={{ height: `${Math.max((t.orders / maxOrders) * 100, 8)}%` }}
+                />
+              </div>
+              <span
+                className={`text-[11px] font-bold ${
+                  t.isToday ? "text-primary" : "text-muted"
+                }`}
+              >
+                {t.label}
+                {t.isToday && " ·"}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
 
       {productCount === 0 && (
